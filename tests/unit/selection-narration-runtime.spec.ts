@@ -2,22 +2,22 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { SelectionDecisionTrace, SelectionJourneySnapshot } from '../../src/shared/selection';
+import type { SelectionDecisionTrace, SelectionJourneySnapshot } from '@crossfadio/core/shared/selection.js';
 import {
   beginForegroundLlmWork,
   isForegroundLlmBusy,
   registerForegroundLlmPreemptor,
   resetForegroundLlmActivityForTests
-} from '../../src/server/llm/foreground-activity';
+} from '@crossfadio/core/server/llm/foreground-activity.js';
 import {
   createSelectionNarrationRuntime,
   loadSelectionNarrationContext
 } from '../../src/server/jobs/selection-narration-runtime';
-import { _resetDbForTest, initDb } from '../../src/server/store/db';
-import { upsertDjConfigurationEntry } from '../../src/server/store/dj-configuration';
-import { saveSelectionDebugTrace } from '../../src/server/store/selection-debug-traces';
-import { saveSelectionJourney } from '../../src/server/store/selection-journeys';
-import { enqueueSelectionNarration } from '../../src/server/store/selection-narration-outbox';
+import { _resetDbForTest, initDb } from '@crossfadio/core/server/store/db.js';
+import { upsertDjConfigurationEntry } from '@crossfadio/core/server/store/dj-configuration.js';
+import { saveSelectionDebugTrace } from '@crossfadio/core/server/store/selection-debug-traces.js';
+import { saveSelectionJourney } from '@crossfadio/core/server/store/selection-journeys.js';
+import { enqueueSelectionNarration } from '@crossfadio/core/server/store/selection-narration-outbox.js';
 
 let dataDir: string;
 

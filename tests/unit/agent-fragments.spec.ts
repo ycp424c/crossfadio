@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { assembleMessages } from '../../src/server/agent/fragments';
-import { fragmentsSchema, type Fragments } from '../../src/server/agent/schema';
+import { assembleMessages } from '@crossfadio/core/server/agent/fragments.js';
+import { fragmentsSchema, type Fragments } from '@crossfadio/core/server/agent/schema.js';
 
 const base: Fragments = {
   mode: 'chat',

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { getMusicKnowledgeSlice } from '../../src/server/music-agent/knowledge.js';
-import { musicKnowledgeSliceSchema } from '../../src/server/music-agent/schema.js';
+import { getMusicKnowledgeSlice } from '@crossfadio/core/server/music-agent/knowledge.js';
+import { musicKnowledgeSliceSchema } from '@crossfadio/core/server/music-agent/schema.js';
 
 describe('music-agent knowledge slice', () => {
   it('returns afternoon female-vocal quiet guidance for a soft afternoon request', () => {

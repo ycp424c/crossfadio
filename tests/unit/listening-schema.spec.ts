@@ -3,8 +3,8 @@ import {
   listeningEpisodeCheckpointSchema,
   listeningEpisodeCreateSchema,
   listeningEpisodeFinalizeSchema
-} from '../../src/shared/listening';
-import { listeningEpisodeCreateSchema as sharedCreateSchema } from '../../src/shared/schema';
+} from '@crossfadio/core/shared/listening.js';
+import { listeningEpisodeCreateSchema as sharedCreateSchema } from '@crossfadio/core/shared/schema.js';
 
 describe('listening episode wire schema', () => {
   it('is available from the shared schema entry point', () => {

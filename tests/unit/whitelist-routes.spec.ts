@@ -83,7 +83,7 @@ describe('createRemoveFromWhitelistHandler revokes access', () => {
     process.env.CROSSFADIO_TTS_BASE_URL = 'http://localhost:8080/tts';
     process.env.CROSSFADIO_TTS_API_KEY = 'sk-test-tts';
     // Init DB and allowlist
-    const { initDb } = await import('../../src/server/store/db');
+    const { initDb } = await import('@crossfadio/core/server/store/db.js');
     initDb();
     const { loadAllowlist } = await import('../../src/server/allowlist');
     fs.writeFileSync(path.join(dataDir, 'allowlist.json'), '["123456"]');
@@ -98,7 +98,7 @@ describe('createRemoveFromWhitelistHandler revokes access', () => {
   });
 
   it('demotes a priority user without deleting the user record or user data', async () => {
-    const { upsertUser, getUserById } = await import('../../src/server/store/users');
+    const { upsertUser, getUserById } = await import('@crossfadio/core/server/store/users.js');
     const { getAllowlist } = await import('../../src/server/allowlist');
     const { resolveUserTier } = await import('../../src/server/resource-policy');
 
@@ -129,8 +129,8 @@ describe('createRemoveFromWhitelistHandler revokes access', () => {
   });
 
   it('keeps suspended blocked-login attempts when granting priority membership', async () => {
-    const { upsertUser, recordBlockedAttempt, getBlockedAttempts } = await import('../../src/server/store/users');
-    const { setUserAccessStatus } = await import('../../src/server/store/user-access-controls');
+    const { upsertUser, recordBlockedAttempt, getBlockedAttempts } = await import('@crossfadio/core/server/store/users.js');
+    const { setUserAccessStatus } = await import('@crossfadio/core/server/store/user-access-controls.js');
 
     upsertUser({ ncmId: '2002', encryptedCookie: 'encrypted', profileJson: null });
     recordBlockedAttempt({ ncmId: '2002', profileJson: null });
@@ -169,8 +169,8 @@ describe('createRemoveFromWhitelistHandler revokes access', () => {
   });
 
   it('unblocks a suspended user by reactivating them without adding priority membership', async () => {
-    const { upsertUser, recordBlockedAttempt, getBlockedAttempts } = await import('../../src/server/store/users');
-    const { setUserAccessStatus, getUserAccessStatus } = await import('../../src/server/store/user-access-controls');
+    const { upsertUser, recordBlockedAttempt, getBlockedAttempts } = await import('@crossfadio/core/server/store/users.js');
+    const { setUserAccessStatus, getUserAccessStatus } = await import('@crossfadio/core/server/store/user-access-controls.js');
     const { getAllowlist } = await import('../../src/server/allowlist');
     const { resolveUserTier } = await import('../../src/server/resource-policy');
 

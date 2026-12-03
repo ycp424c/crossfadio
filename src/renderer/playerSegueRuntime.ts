@@ -1,4 +1,4 @@
-import { shouldStartSegueAudio } from './audio/seguePlayback';
+import { shouldStartSegueAudio } from '@renderer/audio/seguePlayback';
 
 export type SegueRequestDecisionReason =
   | 'ready'

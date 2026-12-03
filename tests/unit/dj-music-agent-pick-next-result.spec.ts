@@ -2,9 +2,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   handleMusicAgentPickNextOutput,
   publishCommittedMusicAgentPickNextSuccess
-} from '../../src/server/dj/musicAgentPickNextResult';
-import type { MusicAgentRunOutput } from '../../src/server/music-agent/schema';
-import { getQueue, getQueueRevision, setQueueState } from '../../src/server/store/queue';
+} from '@crossfadio/core/server/dj/musicAgentPickNextResult.js';
+import type { MusicAgentRunOutput } from '@crossfadio/core/server/music-agent/schema.js';
+import { getQueue, getQueueRevision, setQueueState } from '@crossfadio/core/server/store/queue.js';
 
 describe('MusicAgent pick-next result handling v2', () => {
   beforeEach(() => {

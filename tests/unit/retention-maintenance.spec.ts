@@ -2,20 +2,20 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { _resetDbForTest, getDb, initDb } from '../../src/server/store/db';
-import { createListeningEpisode } from '../../src/server/store/listening-episodes';
-import { appendDjEvent } from '../../src/server/store/dj-events';
-import { appendRetrievalAttempts } from '../../src/server/store/retrieval-attempts';
+import { _resetDbForTest, getDb, initDb } from '@crossfadio/core/server/store/db.js';
+import { createListeningEpisode } from '@crossfadio/core/server/store/listening-episodes.js';
+import { appendDjEvent } from '@crossfadio/core/server/store/dj-events.js';
+import { appendRetrievalAttempts } from '@crossfadio/core/server/store/retrieval-attempts.js';
 import {
   buildSourceReservoirIdentity,
   recordSourceReservoirFetch
-} from '../../src/server/store/source-reservoir';
-import { savePreferenceEvidence } from '../../src/server/store/preference-evidence';
-import { saveSelectionJourney } from '../../src/server/store/selection-journeys';
+} from '@crossfadio/core/server/store/source-reservoir.js';
+import { savePreferenceEvidence } from '@crossfadio/core/server/store/preference-evidence.js';
+import { saveSelectionJourney } from '@crossfadio/core/server/store/selection-journeys.js';
 import {
   runRetentionMaintenance,
   startRetentionMaintenance
-} from '../../src/server/maintenance/retention';
+} from '@crossfadio/core/server/maintenance/retention.js';
 
 let dataDir: string;
 

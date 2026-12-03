@@ -3,9 +3,9 @@ import {
   evaluateCandidateQuality,
   evaluateTrackCompatibility,
   type CandidateQualityFacts
-} from '../../src/server/music-agent/selection-eligibility';
-import type { MusicAgentContextSummary, MusicCandidate } from '../../src/server/music-agent/schema';
-import type { TrackAssessment } from '../../src/server/music-agent/track-understanding';
+} from '@crossfadio/core/server/music-agent/selection-eligibility.js';
+import type { MusicAgentContextSummary, MusicCandidate } from '@crossfadio/core/server/music-agent/schema.js';
+import type { TrackAssessment } from '@crossfadio/core/server/music-agent/track-understanding.js';
 
 describe('track compatibility eligibility', () => {
   it('rejects authoritative death metal wiki evidence for a calm request', () => {

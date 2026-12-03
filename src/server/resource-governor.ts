@@ -7,7 +7,7 @@ import {
 import {
   reserveDailyCredits,
   DailyCreditsQuotaError
-} from './store/resource-usage.js';
+} from '@crossfadio/core/server/store/resource-usage.js';
 
 export type ResourceLimitErrorCode =
   | 'daily_quota_exceeded'

@@ -2,11 +2,11 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Fragments } from '../../src/server/agent/schema';
+import type { Fragments } from '@crossfadio/core/server/agent/schema.js';
 
 let capturedFragments: Fragments | null = null;
 
-vi.mock('../../src/server/agent/compute', () => ({
+vi.mock('@crossfadio/core/server/agent/compute.js', () => ({
   computeStream: vi.fn(async function* (fragments: Fragments) {
     capturedFragments = fragments;
     yield { type: 'delta', say: '接上这一首' };
@@ -23,17 +23,17 @@ vi.mock('../../src/server/agent/compute', () => ({
   })
 }));
 
-vi.mock('../../src/server/weather', () => ({
+vi.mock('@crossfadio/core/server/weather.js', () => ({
   fetchWeather: async () => null
 }));
 
-import { generateSegue } from '../../src/server/dj-agent/segue';
-import { truncateTtsText } from '../../src/server/tts/client';
-import { initDb, _resetDbForTest } from '../../src/server/store/db';
-import { appendDjEvent, getRecentDjEvents } from '../../src/server/store/dj-events';
-import { getRecentSegues } from '../../src/server/store/segues';
-import { savePersonalDjContext } from '../../src/server/store/personal-dj-context';
-import { buildSourceReservoirIdentity, recordSourceReservoirFetch, listSourceReservoir } from '../../src/server/store/source-reservoir';
+import { generateSegue } from '@crossfadio/core/server/dj-agent/segue.js';
+import { truncateTtsText } from '@crossfadio/core/server/tts/client.js';
+import { initDb, _resetDbForTest } from '@crossfadio/core/server/store/db.js';
+import { appendDjEvent, getRecentDjEvents } from '@crossfadio/core/server/store/dj-events.js';
+import { getRecentSegues } from '@crossfadio/core/server/store/segues.js';
+import { savePersonalDjContext } from '@crossfadio/core/server/store/personal-dj-context.js';
+import { buildSourceReservoirIdentity, recordSourceReservoirFetch, listSourceReservoir } from '@crossfadio/core/server/store/source-reservoir.js';
 
 const originalDataDir = process.env.CROSSFADIO_DATA_DIR;
 let dataDir: string;

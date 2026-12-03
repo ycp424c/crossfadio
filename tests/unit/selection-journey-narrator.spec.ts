@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { SelectionDecisionTrace, SelectionJourneySnapshot } from '../../src/shared/selection';
+import type { SelectionDecisionTrace, SelectionJourneySnapshot } from '@crossfadio/core/shared/selection.js';
 import {
   buildSelectionJourneyNarrationFacts,
   narrateSelectionJourney
-} from '../../src/server/dj/selection-journey-narrator';
+} from '@crossfadio/core/server/dj/selection-journey-narrator.js';
 
 const trace: SelectionDecisionTrace = {
   schemaVersion: 1,

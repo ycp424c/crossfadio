@@ -2,14 +2,14 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { _resetDbForTest, getDb, initDb } from '../../src/server/store/db';
+import { _resetDbForTest, getDb, initDb } from '@crossfadio/core/server/store/db.js';
 import {
   getEffectivePreferenceSignals,
   getPreferenceEvidenceById,
   listEffectivePreferenceEvidence,
   savePreferenceEvidence
-} from '../../src/server/store/preference-evidence';
-import { loadEffectivePreferences } from '../../src/server/dj-memory/snapshot';
+} from '@crossfadio/core/server/store/preference-evidence.js';
+import { loadEffectivePreferences } from '@crossfadio/core/server/dj-memory/snapshot.js';
 
 const originalDataDir = process.env.CROSSFADIO_DATA_DIR;
 let dataDir: string;

@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { createMusicAgentSelectionAdapter } from '../../src/server/dj-memory/music-agent-adapter.js';
+import { createMusicAgentSelectionAdapter } from '@crossfadio/core/server/dj-memory/music-agent-adapter.js';
 import {
   DJ_MEMORY_SELECTION_PRESSURE_LIMIT,
   djMemorySnapshotSchema
-} from '../../src/server/dj-memory/schema.js';
-import { matchesExclusion, toSelectionPolicyCandidate } from '../../src/server/music-agent/selection-policy/types.js';
-import { evaluateRanking } from '../../src/server/music-agent/selection-policy/ranking.js';
-import type { MusicCandidate } from '../../src/server/music-agent/schema.js';
+} from '@crossfadio/core/server/dj-memory/schema.js';
+import { matchesExclusion, toSelectionPolicyCandidate } from '@crossfadio/core/server/music-agent/selection-policy/types.js';
+import { evaluateRanking } from '@crossfadio/core/server/music-agent/selection-policy/ranking.js';
+import type { MusicCandidate } from '@crossfadio/core/server/music-agent/schema.js';
 
 const snapshot = djMemorySnapshotSchema.parse({
   metadata: {

@@ -7,8 +7,8 @@ import {
   parseMusicEntityHints,
   webDiscoveryIntentText,
   webHintArtistName
-} from '../../src/server/music-agent/web-discovery-hints';
-import type { MusicAgentContextSummary, MusicEntityHint } from '../../src/server/music-agent/schema';
+} from '@crossfadio/core/server/music-agent/web-discovery-hints.js';
+import type { MusicAgentContextSummary, MusicEntityHint } from '@crossfadio/core/server/music-agent/schema.js';
 
 describe('MusicAgent web discovery hints', () => {
   it('parses sourced hints with invalid-hint diagnostics and a valid-hint limit', () => {

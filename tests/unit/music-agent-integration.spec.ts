@@ -2,13 +2,13 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { LlmCompleteOptions, LlmMessage, LlmResponse } from '../../src/server/llm/client.js';
-import type { MusicAgentLlmClient } from '../../src/server/music-agent/schema.js';
+import type { LlmCompleteOptions, LlmMessage, LlmResponse } from '@crossfadio/core/server/llm/client.js';
+import type { MusicAgentLlmClient } from '@crossfadio/core/server/music-agent/schema.js';
 
 const originalDataDir = process.env.CROSSFADIO_DATA_DIR;
 let dataDir: string;
 
-vi.mock('../../src/server/weather.js', () => ({
+vi.mock('@crossfadio/core/server/weather.js', () => ({
   fetchWeather: vi.fn(async () => null)
 }));
 
@@ -32,8 +32,8 @@ async function selectionAdapterFixture(
   tasteSummary = ''
 ) {
   const [{ createMusicAgentSelectionAdapter }, { djMemorySnapshotSchema }] = await Promise.all([
-    import('../../src/server/dj-memory/music-agent-adapter.js'),
-    import('../../src/server/dj-memory/schema.js')
+    import('@crossfadio/core/server/dj-memory/music-agent-adapter.js'),
+    import('@crossfadio/core/server/dj-memory/schema.js')
   ]);
   const snapshot = djMemorySnapshotSchema.parse({
     metadata: {
@@ -67,7 +67,7 @@ beforeEach(async () => {
   dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'crossfadio-music-agent-integration-'));
   process.env.CROSSFADIO_DATA_DIR = dataDir;
 
-  const { initDb } = await import('../../src/server/store/db.js');
+  const { initDb } = await import('@crossfadio/core/server/store/db.js');
   initDb();
 });
 
@@ -218,7 +218,7 @@ describe('MusicAgent facade', () => {
       }));
 
     const { MusicAgent } = await import('../../src/server/music-agent/index.js');
-    const { musicAgentRunOutputSchema } = await import('../../src/server/music-agent/schema.js');
+    const { musicAgentRunOutputSchema } = await import('@crossfadio/core/server/music-agent/schema.js');
     const agent = new MusicAgent({ llmClient: fake });
     const result = await agent.pickNext({ userId: 'user-1', ncmClient: ncmClient as any });
 
@@ -273,7 +273,7 @@ describe('MusicAgent facade', () => {
     };
     const onReplayObservation = vi.fn();
     const { MusicAgent } = await import('../../src/server/music-agent/index.js');
-    const { getDb } = await import('../../src/server/store/db.js');
+    const { getDb } = await import('@crossfadio/core/server/store/db.js');
     const agent = new MusicAgent({ llmClient });
 
     await expect(agent.pickNext({
@@ -467,8 +467,8 @@ describe('MusicAgent facade', () => {
       .queueResponse(JSON.stringify({ type: 'tool_call', tool: 'rank_candidates', input: {} }));
 
     const { MusicAgent } = await import('../../src/server/music-agent/index.js');
-    const { buildCandidateDedupeKey } = await import('../../src/server/music-agent/candidates.js');
-    const { setQueueState } = await import('../../src/server/store/queue.js');
+    const { buildCandidateDedupeKey } = await import('@crossfadio/core/server/music-agent/candidates.js');
+    const { setQueueState } = await import('@crossfadio/core/server/store/queue.js');
     setQueueState('user-1', [{
       ncmId: 'queued-id', name: 'Queued Song', artists: ['Queued Artist']
     }], 0);
@@ -499,7 +499,7 @@ describe('MusicAgent facade', () => {
       getTopSongHints: vi.fn(async () => []),
       getArtistToplist: vi.fn(async () => [])
     };
-    const { recordTemporaryQueueBans } = await import('../../src/server/store/temporary-bans.js');
+    const { recordTemporaryQueueBans } = await import('@crossfadio/core/server/store/temporary-bans.js');
     recordTemporaryQueueBans('user-temp-ban-agent', [
       { id: 'blocked-id', name: 'Blocked Song', artists: ['Blocked Artist'] }
     ], new Date('2026-06-04T07:30:00+08:00'));
@@ -533,7 +533,7 @@ describe('MusicAgent facade', () => {
       getTopSongHints: vi.fn(async () => []),
       getArtistToplist: vi.fn(async () => [])
     };
-    const { recordTemporaryQueueBans } = await import('../../src/server/store/temporary-bans.js');
+    const { recordTemporaryQueueBans } = await import('@crossfadio/core/server/store/temporary-bans.js');
     recordTemporaryQueueBans('user-temp-ban-chat', [
       { id: 'blocked-id', name: 'Blocked Song', artists: ['Blocked Artist'] }
     ], new Date('2026-06-04T07:30:00+08:00'));
@@ -754,8 +754,8 @@ describe('createMusicAgentTools', () => {
       getPlaylistDetail: vi.fn(async () => null)
     };
 
-    const { CandidatePool } = await import('../../src/server/music-agent/candidates.js');
-    const { createMusicAgentTools } = await import('../../src/server/music-agent/tools.js');
+    const { CandidatePool } = await import('@crossfadio/core/server/music-agent/candidates.js');
+    const { createMusicAgentTools } = await import('@crossfadio/core/server/music-agent/tools.js');
     const candidatePool = new CandidatePool();
     const tools = createMusicAgentTools({
       userId: 'user-1',
@@ -802,8 +802,8 @@ describe('createMusicAgentTools', () => {
       getPlaylistDetail: vi.fn(async () => null)
     };
 
-    const { CandidatePool } = await import('../../src/server/music-agent/candidates.js');
-    const { createMusicAgentTools } = await import('../../src/server/music-agent/tools.js');
+    const { CandidatePool } = await import('@crossfadio/core/server/music-agent/candidates.js');
+    const { createMusicAgentTools } = await import('@crossfadio/core/server/music-agent/tools.js');
     const candidatePool = new CandidatePool();
     const tools = createMusicAgentTools({
       userId: 'user-1',
@@ -863,8 +863,8 @@ describe('createMusicAgentTools', () => {
       getPlaylistDetail: vi.fn(async () => null)
     };
 
-    const { CandidatePool } = await import('../../src/server/music-agent/candidates.js');
-    const { createMusicAgentTools } = await import('../../src/server/music-agent/tools.js');
+    const { CandidatePool } = await import('@crossfadio/core/server/music-agent/candidates.js');
+    const { createMusicAgentTools } = await import('@crossfadio/core/server/music-agent/tools.js');
     const candidatePool = new CandidatePool();
     const tools = createMusicAgentTools({
       userId: 'admission-diagnostics',
@@ -914,8 +914,8 @@ describe('createMusicAgentTools', () => {
       getPlaylistDetail: vi.fn(async () => null)
     };
 
-    const { CandidatePool } = await import('../../src/server/music-agent/candidates.js');
-    const { createMusicAgentTools } = await import('../../src/server/music-agent/tools.js');
+    const { CandidatePool } = await import('@crossfadio/core/server/music-agent/candidates.js');
+    const { createMusicAgentTools } = await import('@crossfadio/core/server/music-agent/tools.js');
     const candidatePool = new CandidatePool();
     const tools = createMusicAgentTools({
       userId: 'collaborator-recall-cap',
@@ -959,8 +959,8 @@ describe('createMusicAgentTools', () => {
       getPlaylistDetail: vi.fn(async () => null)
     };
 
-    const { CandidatePool } = await import('../../src/server/music-agent/candidates.js');
-    const { createMusicAgentTools } = await import('../../src/server/music-agent/tools.js');
+    const { CandidatePool } = await import('@crossfadio/core/server/music-agent/candidates.js');
+    const { createMusicAgentTools } = await import('@crossfadio/core/server/music-agent/tools.js');
     const tools = createMusicAgentTools({
       userId: 'no-query-diagnostics',
       ncmClient: ncmClient as any,
@@ -1012,8 +1012,8 @@ describe('createMusicAgentTools', () => {
       getPlaylistDetail: vi.fn(async () => null)
     };
 
-    const { CandidatePool } = await import('../../src/server/music-agent/candidates.js');
-    const { createMusicAgentTools } = await import('../../src/server/music-agent/tools.js');
+    const { CandidatePool } = await import('@crossfadio/core/server/music-agent/candidates.js');
+    const { createMusicAgentTools } = await import('@crossfadio/core/server/music-agent/tools.js');
     const candidatePool = new CandidatePool();
     const tools = createMusicAgentTools({
       userId: 'query-funnel-unique-added',
@@ -1070,8 +1070,8 @@ describe('createMusicAgentTools', () => {
       getPlaylistDetail: vi.fn(async () => null)
     };
 
-    const { CandidatePool } = await import('../../src/server/music-agent/candidates.js');
-    const { createMusicAgentTools } = await import('../../src/server/music-agent/tools.js');
+    const { CandidatePool } = await import('@crossfadio/core/server/music-agent/candidates.js');
+    const { createMusicAgentTools } = await import('@crossfadio/core/server/music-agent/tools.js');
     const candidatePool = new CandidatePool();
     const tools = createMusicAgentTools({
       userId: 'artist-fallback-after-banned-exact',
@@ -1125,8 +1125,8 @@ describe('createMusicAgentTools', () => {
       getPlaylistDetail: vi.fn(async () => null)
     };
 
-    const { CandidatePool } = await import('../../src/server/music-agent/candidates.js');
-    const { createMusicAgentTools } = await import('../../src/server/music-agent/tools.js');
+    const { CandidatePool } = await import('@crossfadio/core/server/music-agent/candidates.js');
+    const { createMusicAgentTools } = await import('@crossfadio/core/server/music-agent/tools.js');
     const candidatePool = new CandidatePool();
     const tools = createMusicAgentTools({
       userId: 'artist-fallback-budget-collaborators',
@@ -1176,8 +1176,8 @@ describe('createMusicAgentTools', () => {
       getPlaylistDetail: vi.fn(async () => null)
     };
 
-    const { CandidatePool } = await import('../../src/server/music-agent/candidates.js');
-    const { createMusicAgentTools } = await import('../../src/server/music-agent/tools.js');
+    const { CandidatePool } = await import('@crossfadio/core/server/music-agent/candidates.js');
+    const { createMusicAgentTools } = await import('@crossfadio/core/server/music-agent/tools.js');
     const candidatePool = new CandidatePool();
     const tools = createMusicAgentTools({
       userId: 'lowercase-exact-query',
@@ -1229,8 +1229,8 @@ describe('createMusicAgentTools', () => {
       getPlaylistDetail: vi.fn(async () => null)
     };
 
-    const { CandidatePool } = await import('../../src/server/music-agent/candidates.js');
-    const { createMusicAgentTools } = await import('../../src/server/music-agent/tools.js');
+    const { CandidatePool } = await import('@crossfadio/core/server/music-agent/candidates.js');
+    const { createMusicAgentTools } = await import('@crossfadio/core/server/music-agent/tools.js');
     const candidatePool = new CandidatePool();
     const tools = createMusicAgentTools({
       userId: 'entity-track-verify',
@@ -1285,8 +1285,8 @@ describe('createMusicAgentTools', () => {
       getPlaylistDetail: vi.fn(async () => null)
     };
 
-    const { CandidatePool } = await import('../../src/server/music-agent/candidates.js');
-    const { createMusicAgentTools } = await import('../../src/server/music-agent/tools.js');
+    const { CandidatePool } = await import('@crossfadio/core/server/music-agent/candidates.js');
+    const { createMusicAgentTools } = await import('@crossfadio/core/server/music-agent/tools.js');
     const candidatePool = new CandidatePool();
     const tools = createMusicAgentTools({
       userId: 'entity-track-query-plan-compat',
@@ -1349,8 +1349,8 @@ describe('createMusicAgentTools', () => {
       }))
     };
 
-    const { CandidatePool } = await import('../../src/server/music-agent/candidates.js');
-    const { createMusicAgentTools } = await import('../../src/server/music-agent/tools.js');
+    const { CandidatePool } = await import('@crossfadio/core/server/music-agent/candidates.js');
+    const { createMusicAgentTools } = await import('@crossfadio/core/server/music-agent/tools.js');
     const candidatePool = new CandidatePool();
     const tools = createMusicAgentTools({
       userId: 'playlist-query-tool',
@@ -1404,8 +1404,8 @@ describe('createMusicAgentTools', () => {
       getPlaylistDetail: vi.fn(async () => null)
     };
 
-    const { CandidatePool } = await import('../../src/server/music-agent/candidates.js');
-    const { createMusicAgentTools } = await import('../../src/server/music-agent/tools.js');
+    const { CandidatePool } = await import('@crossfadio/core/server/music-agent/candidates.js');
+    const { createMusicAgentTools } = await import('@crossfadio/core/server/music-agent/tools.js');
     const candidatePool = new CandidatePool();
     const tools = createMusicAgentTools({
       userId: 'entity-rejected-backfill',
@@ -1485,8 +1485,8 @@ describe('createMusicAgentTools', () => {
       getPlaylistDetail: vi.fn(async () => null)
     };
 
-    const { CandidatePool } = await import('../../src/server/music-agent/candidates.js');
-    const { createMusicAgentTools } = await import('../../src/server/music-agent/tools.js');
+    const { CandidatePool } = await import('@crossfadio/core/server/music-agent/candidates.js');
+    const { createMusicAgentTools } = await import('@crossfadio/core/server/music-agent/tools.js');
     const candidatePool = new CandidatePool();
     const tools = createMusicAgentTools({
       userId: 'entity-banned-backfill',
@@ -1561,8 +1561,8 @@ describe('createMusicAgentTools', () => {
       ])
     };
 
-    const { CandidatePool } = await import('../../src/server/music-agent/candidates.js');
-    const { createMusicAgentTools } = await import('../../src/server/music-agent/tools.js');
+    const { CandidatePool } = await import('@crossfadio/core/server/music-agent/candidates.js');
+    const { createMusicAgentTools } = await import('@crossfadio/core/server/music-agent/tools.js');
     const candidatePool = new CandidatePool();
     const tools = createMusicAgentTools({
       userId: 'entity-playlist-budget-backfill',
@@ -1631,8 +1631,8 @@ describe('createMusicAgentTools', () => {
       getPlaylistDetail: vi.fn(async () => null)
     };
 
-    const { CandidatePool } = await import('../../src/server/music-agent/candidates.js');
-    const { createMusicAgentTools } = await import('../../src/server/music-agent/tools.js');
+    const { CandidatePool } = await import('@crossfadio/core/server/music-agent/candidates.js');
+    const { createMusicAgentTools } = await import('@crossfadio/core/server/music-agent/tools.js');
     const candidatePool = new CandidatePool();
     const baseScores = {
       intentMatch: 0.5,
@@ -1717,8 +1717,8 @@ describe('createMusicAgentTools', () => {
       getPlaylistDetail: vi.fn(async () => null)
     };
 
-    const { CandidatePool } = await import('../../src/server/music-agent/candidates.js');
-    const { createMusicAgentTools } = await import('../../src/server/music-agent/tools.js');
+    const { CandidatePool } = await import('@crossfadio/core/server/music-agent/candidates.js');
+    const { createMusicAgentTools } = await import('@crossfadio/core/server/music-agent/tools.js');
     const candidatePool = new CandidatePool();
     const tools = createMusicAgentTools({
       userId: 'entity-prefiltered-only',
@@ -1770,8 +1770,8 @@ describe('createMusicAgentTools', () => {
       getPlaylistDetail: vi.fn(async () => null)
     };
 
-    const { CandidatePool } = await import('../../src/server/music-agent/candidates.js');
-    const { createMusicAgentTools } = await import('../../src/server/music-agent/tools.js');
+    const { CandidatePool } = await import('@crossfadio/core/server/music-agent/candidates.js');
+    const { createMusicAgentTools } = await import('@crossfadio/core/server/music-agent/tools.js');
     const candidatePool = new CandidatePool();
     const tools = createMusicAgentTools({
       userId: 'entity-track-primary-collaborator-verify',
@@ -1856,8 +1856,8 @@ describe('createMusicAgentTools', () => {
       ])
     };
 
-    const { CandidatePool } = await import('../../src/server/music-agent/candidates.js');
-    const { createMusicAgentTools } = await import('../../src/server/music-agent/tools.js');
+    const { CandidatePool } = await import('@crossfadio/core/server/music-agent/candidates.js');
+    const { createMusicAgentTools } = await import('@crossfadio/core/server/music-agent/tools.js');
     const candidatePool = new CandidatePool();
     const tools = createMusicAgentTools({
       userId: 'web-discovery-track-verify',
@@ -1940,8 +1940,8 @@ describe('createMusicAgentTools', () => {
       sourceConfidence: 0.6
     };
 
-    const { CandidatePool } = await import('../../src/server/music-agent/candidates.js');
-    const { createMusicAgentTools } = await import('../../src/server/music-agent/tools.js');
+    const { CandidatePool } = await import('@crossfadio/core/server/music-agent/candidates.js');
+    const { createMusicAgentTools } = await import('@crossfadio/core/server/music-agent/tools.js');
     const candidatePool = new CandidatePool();
     for (let index = 1; index <= 7; index += 1) {
       candidatePool.upsert({
@@ -2010,8 +2010,8 @@ describe('createMusicAgentTools', () => {
       getPlaylistDetail: vi.fn(async () => null)
     };
 
-    const { CandidatePool } = await import('../../src/server/music-agent/candidates.js');
-    const { createMusicAgentTools } = await import('../../src/server/music-agent/tools.js');
+    const { CandidatePool } = await import('@crossfadio/core/server/music-agent/candidates.js');
+    const { createMusicAgentTools } = await import('@crossfadio/core/server/music-agent/tools.js');
     const candidatePool = new CandidatePool();
     const tools = createMusicAgentTools({
       userId: 'web-discovery-hint-verify',
@@ -2102,8 +2102,8 @@ describe('createMusicAgentTools', () => {
       discover: vi.fn(async () => [])
     };
 
-    const { CandidatePool } = await import('../../src/server/music-agent/candidates.js');
-    const { createMusicAgentTools } = await import('../../src/server/music-agent/tools.js');
+    const { CandidatePool } = await import('@crossfadio/core/server/music-agent/candidates.js');
+    const { createMusicAgentTools } = await import('@crossfadio/core/server/music-agent/tools.js');
     const candidatePool = new CandidatePool();
     const tools = createMusicAgentTools({
       userId: 'web-discovery-comfort-deny',
@@ -2156,8 +2156,8 @@ describe('createMusicAgentTools', () => {
       discover: vi.fn(async () => [])
     };
 
-    const { CandidatePool } = await import('../../src/server/music-agent/candidates.js');
-    const { createMusicAgentTools } = await import('../../src/server/music-agent/tools.js');
+    const { CandidatePool } = await import('@crossfadio/core/server/music-agent/candidates.js');
+    const { createMusicAgentTools } = await import('@crossfadio/core/server/music-agent/tools.js');
     const candidatePool = new CandidatePool();
     const tools = createMusicAgentTools({
       userId: 'web-discovery-once',
@@ -2216,8 +2216,8 @@ describe('createMusicAgentTools', () => {
       discover: vi.fn(async () => [])
     };
 
-    const { CandidatePool } = await import('../../src/server/music-agent/candidates.js');
-    const { createMusicAgentTools } = await import('../../src/server/music-agent/tools.js');
+    const { CandidatePool } = await import('@crossfadio/core/server/music-agent/candidates.js');
+    const { createMusicAgentTools } = await import('@crossfadio/core/server/music-agent/tools.js');
     const context = {
       request: 'auto-fill' as const,
       discoveryMode: 'explore' as const,
@@ -2305,8 +2305,8 @@ describe('createMusicAgentTools', () => {
       ])
     };
 
-    const { CandidatePool } = await import('../../src/server/music-agent/candidates.js');
-    const { createMusicAgentTools } = await import('../../src/server/music-agent/tools.js');
+    const { CandidatePool } = await import('@crossfadio/core/server/music-agent/candidates.js');
+    const { createMusicAgentTools } = await import('@crossfadio/core/server/music-agent/tools.js');
     const candidatePool = new CandidatePool();
     const tools = createMusicAgentTools({
       userId: 'web-discovery-auto-fill-mix',
@@ -2391,8 +2391,8 @@ describe('createMusicAgentTools', () => {
       }))
     };
 
-    const { CandidatePool } = await import('../../src/server/music-agent/candidates.js');
-    const { createMusicAgentTools } = await import('../../src/server/music-agent/tools.js');
+    const { CandidatePool } = await import('@crossfadio/core/server/music-agent/candidates.js');
+    const { createMusicAgentTools } = await import('@crossfadio/core/server/music-agent/tools.js');
     const candidatePool = new CandidatePool();
     const tools = createMusicAgentTools({
       userId: 'auto-fill-entity-plan',
@@ -2461,8 +2461,8 @@ describe('createMusicAgentTools', () => {
       discover: vi.fn(async () => [])
     };
 
-    const { CandidatePool } = await import('../../src/server/music-agent/candidates.js');
-    const { createMusicAgentTools } = await import('../../src/server/music-agent/tools.js');
+    const { CandidatePool } = await import('@crossfadio/core/server/music-agent/candidates.js');
+    const { createMusicAgentTools } = await import('@crossfadio/core/server/music-agent/tools.js');
     const candidatePool = new CandidatePool();
     const tools = createMusicAgentTools({
       userId: 'web-discovery-cantopop-from-exact-anchors',
@@ -2534,8 +2534,8 @@ describe('createMusicAgentTools', () => {
       }))
     };
 
-    const { CandidatePool } = await import('../../src/server/music-agent/candidates.js');
-    const { createMusicAgentTools } = await import('../../src/server/music-agent/tools.js');
+    const { CandidatePool } = await import('@crossfadio/core/server/music-agent/candidates.js');
+    const { createMusicAgentTools } = await import('@crossfadio/core/server/music-agent/tools.js');
     const candidatePool = new CandidatePool();
     const tools = createMusicAgentTools({
       userId: 'provider-id-entity',
@@ -2590,8 +2590,8 @@ describe('createMusicAgentTools', () => {
       getPlaylistDetail: vi.fn(async () => null)
     };
 
-    const { CandidatePool } = await import('../../src/server/music-agent/candidates.js');
-    const { createMusicAgentTools } = await import('../../src/server/music-agent/tools.js');
+    const { CandidatePool } = await import('@crossfadio/core/server/music-agent/candidates.js');
+    const { createMusicAgentTools } = await import('@crossfadio/core/server/music-agent/tools.js');
     const candidatePool = new CandidatePool();
     const tools = createMusicAgentTools({
       userId: 'entity-track-reject',
@@ -2654,8 +2654,8 @@ describe('createMusicAgentTools', () => {
       }))
     };
 
-    const { CandidatePool } = await import('../../src/server/music-agent/candidates.js');
-    const { createMusicAgentTools } = await import('../../src/server/music-agent/tools.js');
+    const { CandidatePool } = await import('@crossfadio/core/server/music-agent/candidates.js');
+    const { createMusicAgentTools } = await import('@crossfadio/core/server/music-agent/tools.js');
     const candidatePool = new CandidatePool();
     const tools = createMusicAgentTools({
       userId: 'entity-expansion',
@@ -2719,9 +2719,9 @@ describe('createMusicAgentTools', () => {
       getPlaylistDetail: vi.fn(async () => null)
     };
 
-    const { CandidatePool } = await import('../../src/server/music-agent/candidates.js');
-    const { createMusicAgentTools } = await import('../../src/server/music-agent/tools.js');
-    const { listRecentRetrievalAttempts } = await import('../../src/server/store/retrieval-attempts.js');
+    const { CandidatePool } = await import('@crossfadio/core/server/music-agent/candidates.js');
+    const { createMusicAgentTools } = await import('@crossfadio/core/server/music-agent/tools.js');
+    const { listRecentRetrievalAttempts } = await import('@crossfadio/core/server/store/retrieval-attempts.js');
     const candidatePool = new CandidatePool();
     const tools = createMusicAgentTools({
       userId: 'user-query-funnel',
@@ -2790,8 +2790,8 @@ describe('createMusicAgentTools', () => {
       getPlaylistDetail: vi.fn(async () => null)
     };
 
-    const { CandidatePool } = await import('../../src/server/music-agent/candidates.js');
-    const { createMusicAgentTools } = await import('../../src/server/music-agent/tools.js');
+    const { CandidatePool } = await import('@crossfadio/core/server/music-agent/candidates.js');
+    const { createMusicAgentTools } = await import('@crossfadio/core/server/music-agent/tools.js');
     const candidatePool = new CandidatePool();
     const tools = createMusicAgentTools({
       userId: 'same-run-query-dedupe',
@@ -2863,7 +2863,7 @@ describe('createMusicAgentTools', () => {
         ]
       } : null)
     };
-    const reservoir = await import('../../src/server/store/source-reservoir.js');
+    const reservoir = await import('@crossfadio/core/server/store/source-reservoir.js');
     reservoir.recordSourceReservoirFetch({
       userId: 'reservoir-rotation-user', runId: 'previous-run',
       identity: reservoir.buildSourceReservoirIdentity({ sourceKind: 'search', sourceRef: 'Old Song Old Artist' }),
@@ -2879,8 +2879,8 @@ describe('createMusicAgentTools', () => {
       fetchedAt: new Date('2026-09-01T01:00:00.000Z')
     });
 
-    const { CandidatePool } = await import('../../src/server/music-agent/candidates.js');
-    const { createMusicAgentTools } = await import('../../src/server/music-agent/tools.js');
+    const { CandidatePool } = await import('@crossfadio/core/server/music-agent/candidates.js');
+    const { createMusicAgentTools } = await import('@crossfadio/core/server/music-agent/tools.js');
     const candidatePool = new CandidatePool();
     const tools = createMusicAgentTools({
       userId: 'reservoir-rotation-user',
@@ -2932,8 +2932,8 @@ describe('createMusicAgentTools', () => {
       getPlaylistDetail: vi.fn(async () => null)
     };
 
-    const { CandidatePool } = await import('../../src/server/music-agent/candidates.js');
-    const { createMusicAgentTools } = await import('../../src/server/music-agent/tools.js');
+    const { CandidatePool } = await import('@crossfadio/core/server/music-agent/candidates.js');
+    const { createMusicAgentTools } = await import('@crossfadio/core/server/music-agent/tools.js');
     const candidatePool = new CandidatePool();
     const tools = createMusicAgentTools({
       userId: 'same-run-query-dedupe-cross-source',
@@ -2992,8 +2992,8 @@ describe('createMusicAgentTools', () => {
       getPlaylistDetail: vi.fn(async () => null)
     };
 
-    const { CandidatePool } = await import('../../src/server/music-agent/candidates.js');
-    const { createMusicAgentTools } = await import('../../src/server/music-agent/tools.js');
+    const { CandidatePool } = await import('@crossfadio/core/server/music-agent/candidates.js');
+    const { createMusicAgentTools } = await import('@crossfadio/core/server/music-agent/tools.js');
     const candidatePool = new CandidatePool();
     const tools = createMusicAgentTools({
       userId: 'explore-exact-anchor-limit',
@@ -3048,11 +3048,11 @@ describe('createMusicAgentTools', () => {
       getPlaylistDetail: vi.fn(async () => null)
     };
 
-    const { CandidatePool } = await import('../../src/server/music-agent/candidates.js');
+    const { CandidatePool } = await import('@crossfadio/core/server/music-agent/candidates.js');
     const { runMusicAgentLoop } = await import('../../src/server/music-agent/loop.js');
-    const { createMusicAgentTools } = await import('../../src/server/music-agent/tools.js');
-    const { listRecentRetrievalAttempts } = await import('../../src/server/store/retrieval-attempts.js');
-    const { prepareRetrievalQueries } = await import('../../src/server/music-agent/retrieval-history.js');
+    const { createMusicAgentTools } = await import('@crossfadio/core/server/music-agent/tools.js');
+    const { listRecentRetrievalAttempts } = await import('@crossfadio/core/server/store/retrieval-attempts.js');
+    const { prepareRetrievalQueries } = await import('@crossfadio/core/server/music-agent/retrieval-history.js');
     const candidatePool = new CandidatePool();
     const tools = createMusicAgentTools({
       userId: 'fallback-query-history',
@@ -3141,8 +3141,8 @@ describe('createMusicAgentTools', () => {
       getPlaylistDetail: vi.fn(async () => null)
     };
 
-    const { CandidatePool } = await import('../../src/server/music-agent/candidates.js');
-    const { createMusicAgentTools } = await import('../../src/server/music-agent/tools.js');
+    const { CandidatePool } = await import('@crossfadio/core/server/music-agent/candidates.js');
+    const { createMusicAgentTools } = await import('@crossfadio/core/server/music-agent/tools.js');
     const candidatePool = new CandidatePool();
     const tools = createMusicAgentTools({
       userId: 'style-seed-priority',
@@ -3197,12 +3197,12 @@ describe('createMusicAgentTools', () => {
       }))
     };
 
-    const { CandidatePool } = await import('../../src/server/music-agent/candidates.js');
-    const { createMusicAgentTools } = await import('../../src/server/music-agent/tools.js');
+    const { CandidatePool } = await import('@crossfadio/core/server/music-agent/candidates.js');
+    const { createMusicAgentTools } = await import('@crossfadio/core/server/music-agent/tools.js');
     const {
       upsertMusicEntity,
       upsertMusicEntityEmbedding
-    } = await import('../../src/server/store/music-entities.js');
+    } = await import('@crossfadio/core/server/store/music-entities.js');
     upsertMusicEntity({
       userId: 'semantic-entity-recall',
       id: 'track:city-semantic',
@@ -3278,8 +3278,8 @@ describe('createMusicAgentTools', () => {
       getPlaylistDetail: vi.fn(async () => null)
     };
 
-    const { CandidatePool } = await import('../../src/server/music-agent/candidates.js');
-    const { createMusicAgentTools } = await import('../../src/server/music-agent/tools.js');
+    const { CandidatePool } = await import('@crossfadio/core/server/music-agent/candidates.js');
+    const { createMusicAgentTools } = await import('@crossfadio/core/server/music-agent/tools.js');
     const candidatePool = new CandidatePool();
     const tools = createMusicAgentTools({
       userId: 'empty-query-plan-defaults',
@@ -3341,8 +3341,8 @@ describe('createMusicAgentTools', () => {
       getPlaylistDetail: vi.fn(async () => null)
     };
 
-    const { CandidatePool } = await import('../../src/server/music-agent/candidates.js');
-    const { createMusicAgentTools } = await import('../../src/server/music-agent/tools.js');
+    const { CandidatePool } = await import('@crossfadio/core/server/music-agent/candidates.js');
+    const { createMusicAgentTools } = await import('@crossfadio/core/server/music-agent/tools.js');
     const candidatePool = new CandidatePool();
     const tools = createMusicAgentTools({
       userId: 'style-expansion-current-input-only',
@@ -3418,8 +3418,8 @@ describe('createMusicAgentTools', () => {
       getPlaylistDetail: vi.fn(async () => null)
     };
 
-    const { CandidatePool } = await import('../../src/server/music-agent/candidates.js');
-    const { createMusicAgentTools } = await import('../../src/server/music-agent/tools.js');
+    const { CandidatePool } = await import('@crossfadio/core/server/music-agent/candidates.js');
+    const { createMusicAgentTools } = await import('@crossfadio/core/server/music-agent/tools.js');
     const candidatePool = new CandidatePool({ maxCandidates: 40 });
     const tools = createMusicAgentTools({
       userId: 'auto-fill-mix-more-than-eight',
@@ -3498,8 +3498,8 @@ describe('createMusicAgentTools', () => {
       getPlaylistDetail: vi.fn(async () => null)
     };
 
-    const { CandidatePool } = await import('../../src/server/music-agent/candidates.js');
-    const { createMusicAgentTools } = await import('../../src/server/music-agent/tools.js');
+    const { CandidatePool } = await import('@crossfadio/core/server/music-agent/candidates.js');
+    const { createMusicAgentTools } = await import('@crossfadio/core/server/music-agent/tools.js');
     const candidatePool = new CandidatePool();
     const tools = createMusicAgentTools({
       userId: 'user-quality-rank',
@@ -3540,8 +3540,8 @@ describe('createMusicAgentTools', () => {
   });
 
   it('enriches every external candidate batch before ranking large pools', async () => {
-    const { CandidatePool } = await import('../../src/server/music-agent/candidates.js');
-    const { createMusicAgentTools } = await import('../../src/server/music-agent/tools.js');
+    const { CandidatePool } = await import('@crossfadio/core/server/music-agent/candidates.js');
+    const { createMusicAgentTools } = await import('@crossfadio/core/server/music-agent/tools.js');
     const candidatePool = new CandidatePool({ maxCandidates: 120 });
     const baseScores = {
       intentMatch: 0.5,
@@ -3622,8 +3622,8 @@ describe('createMusicAgentTools', () => {
   });
 
   it('retries quality signal preparation after a detail request failure', async () => {
-    const { CandidatePool } = await import('../../src/server/music-agent/candidates.js');
-    const { createMusicAgentTools } = await import('../../src/server/music-agent/tools.js');
+    const { CandidatePool } = await import('@crossfadio/core/server/music-agent/candidates.js');
+    const { createMusicAgentTools } = await import('@crossfadio/core/server/music-agent/tools.js');
     const candidatePool = new CandidatePool();
     candidatePool.upsert({
       id: 'retry-quality',
@@ -3705,8 +3705,8 @@ describe('createMusicAgentTools', () => {
       getPlaylistDetail: vi.fn(async () => null)
     };
 
-    const { CandidatePool } = await import('../../src/server/music-agent/candidates.js');
-    const { createMusicAgentTools } = await import('../../src/server/music-agent/tools.js');
+    const { CandidatePool } = await import('@crossfadio/core/server/music-agent/candidates.js');
+    const { createMusicAgentTools } = await import('@crossfadio/core/server/music-agent/tools.js');
     const candidatePool = new CandidatePool();
     const tools = createMusicAgentTools({
       userId: 'user-1',
@@ -3755,8 +3755,8 @@ describe('createMusicAgentTools', () => {
       getPlaylistDetail: vi.fn(async () => null)
     };
 
-    const { CandidatePool } = await import('../../src/server/music-agent/candidates.js');
-    const { createMusicAgentTools } = await import('../../src/server/music-agent/tools.js');
+    const { CandidatePool } = await import('@crossfadio/core/server/music-agent/candidates.js');
+    const { createMusicAgentTools } = await import('@crossfadio/core/server/music-agent/tools.js');
     const candidatePool = new CandidatePool();
     const tools = createMusicAgentTools({
       userId: 'full-liked-random-sample',
@@ -3810,8 +3810,8 @@ describe('createMusicAgentTools', () => {
       getPlaylistDetail: vi.fn(async () => null)
     };
 
-    const { CandidatePool } = await import('../../src/server/music-agent/candidates.js');
-    const { createMusicAgentTools } = await import('../../src/server/music-agent/tools.js');
+    const { CandidatePool } = await import('@crossfadio/core/server/music-agent/candidates.js');
+    const { createMusicAgentTools } = await import('@crossfadio/core/server/music-agent/tools.js');
     const candidatePool = new CandidatePool();
     const tools = createMusicAgentTools({
       userId: 'deeper-liked-window',
@@ -3860,8 +3860,8 @@ describe('createMusicAgentTools', () => {
       getPlaylistDetail: vi.fn(async () => null)
     };
 
-    const { CandidatePool } = await import('../../src/server/music-agent/candidates.js');
-    const { createMusicAgentTools } = await import('../../src/server/music-agent/tools.js');
+    const { CandidatePool } = await import('@crossfadio/core/server/music-agent/candidates.js');
+    const { createMusicAgentTools } = await import('@crossfadio/core/server/music-agent/tools.js');
     const candidatePool = new CandidatePool();
     const tools = createMusicAgentTools({
       userId: 'user-cache',
@@ -3922,8 +3922,8 @@ describe('createMusicAgentTools', () => {
       getPlaylistDetail: vi.fn(async () => null)
     };
 
-    const { CandidatePool } = await import('../../src/server/music-agent/candidates.js');
-    const { createMusicAgentTools } = await import('../../src/server/music-agent/tools.js');
+    const { CandidatePool } = await import('@crossfadio/core/server/music-agent/candidates.js');
+    const { createMusicAgentTools } = await import('@crossfadio/core/server/music-agent/tools.js');
     const createTools = (candidatePool: InstanceType<typeof CandidatePool>, maxNcmSearches: number) => createMusicAgentTools({
       userId: 'user-search-cache',
       ncmClient: ncmClient as any,
@@ -3987,8 +3987,8 @@ describe('createMusicAgentTools', () => {
       getPlaylistDetail: vi.fn(async () => null)
     };
 
-    const { CandidatePool } = await import('../../src/server/music-agent/candidates.js');
-    const { createMusicAgentTools } = await import('../../src/server/music-agent/tools.js');
+    const { CandidatePool } = await import('@crossfadio/core/server/music-agent/candidates.js');
+    const { createMusicAgentTools } = await import('@crossfadio/core/server/music-agent/tools.js');
     const candidatePool = new CandidatePool();
     const tools = createMusicAgentTools({
       userId: 'user-1',
@@ -4051,8 +4051,8 @@ describe('createMusicAgentTools', () => {
       getPlaylistDetail: vi.fn(async () => null)
     };
 
-    const { CandidatePool } = await import('../../src/server/music-agent/candidates.js');
-    const { createMusicAgentTools } = await import('../../src/server/music-agent/tools.js');
+    const { CandidatePool } = await import('@crossfadio/core/server/music-agent/candidates.js');
+    const { createMusicAgentTools } = await import('@crossfadio/core/server/music-agent/tools.js');
     const candidatePool = new CandidatePool();
     const tools = createMusicAgentTools({
       userId: 'liked-recall-avoid-artist',
@@ -4100,8 +4100,8 @@ describe('createMusicAgentTools', () => {
       ]),
       getPlaylistDetail: vi.fn(async () => null)
     };
-    const { CandidatePool } = await import('../../src/server/music-agent/candidates.js');
-    const { createMusicAgentTools } = await import('../../src/server/music-agent/tools.js');
+    const { CandidatePool } = await import('@crossfadio/core/server/music-agent/candidates.js');
+    const { createMusicAgentTools } = await import('@crossfadio/core/server/music-agent/tools.js');
 
     async function rankedIds(discoveryMode: 'explore' | 'comfort') {
       const candidatePool = new CandidatePool();
@@ -4166,9 +4166,9 @@ describe('createMusicAgentTools', () => {
         throw new Error('should not fetch artists');
       })
     };
-    const { CandidatePool } = await import('../../src/server/music-agent/candidates.js');
-    const { createMusicAgentTools } = await import('../../src/server/music-agent/tools.js');
-    const { writeTrendCache } = await import('../../src/server/music-agent/trends.js');
+    const { CandidatePool } = await import('@crossfadio/core/server/music-agent/candidates.js');
+    const { createMusicAgentTools } = await import('@crossfadio/core/server/music-agent/tools.js');
+    const { writeTrendCache } = await import('@crossfadio/core/server/music-agent/trends.js');
     await writeTrendCache({
       fetchedAt: new Date().toISOString(),
       locale: 'zh-CN',
@@ -4239,9 +4239,9 @@ describe('createMusicAgentTools', () => {
         throw new Error('should not fetch artists');
       })
     };
-    const { CandidatePool } = await import('../../src/server/music-agent/candidates.js');
-    const { createMusicAgentTools } = await import('../../src/server/music-agent/tools.js');
-    const { writeTrendCache } = await import('../../src/server/music-agent/trends.js');
+    const { CandidatePool } = await import('@crossfadio/core/server/music-agent/candidates.js');
+    const { createMusicAgentTools } = await import('@crossfadio/core/server/music-agent/tools.js');
+    const { writeTrendCache } = await import('@crossfadio/core/server/music-agent/trends.js');
     await writeTrendCache({
       fetchedAt: new Date().toISOString(),
       locale: 'zh-CN',

@@ -1,6 +1,6 @@
 import type { RequestHandler } from 'express';
-import { healthResponseSchema } from '../../../shared/schema.js';
-import { getDb } from '../../store/db.js';
+import { healthResponseSchema } from '@crossfadio/core/shared/schema.js';
+import { getDb } from '@crossfadio/core/server/store/db.js';
 
 const bootTime = Date.now();
 

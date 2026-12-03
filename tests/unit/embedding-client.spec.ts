@@ -16,7 +16,7 @@ describe('EmbeddingClient', () => {
       }), { status: 200, headers: { 'Content-Type': 'application/json' } })
     );
     vi.stubGlobal('fetch', fetchMock);
-    const { EmbeddingClient } = await import('../../src/server/embedding/client.js');
+    const { EmbeddingClient } = await import('@crossfadio/core/server/embedding/client.js');
     const client = new EmbeddingClient({
       baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
       apiKey: 'embedding-key',
@@ -50,7 +50,7 @@ describe('EmbeddingClient', () => {
     vi.stubGlobal('fetch', vi.fn(async () =>
       new Response('bad embedding request', { status: 400, statusText: 'Bad Request' })
     ));
-    const { EmbeddingClient } = await import('../../src/server/embedding/client.js');
+    const { EmbeddingClient } = await import('@crossfadio/core/server/embedding/client.js');
     const client = new EmbeddingClient({
       baseUrl: 'https://embedding.example/v1',
       apiKey: 'embedding-key',
@@ -71,7 +71,7 @@ describe('EmbeddingClient', () => {
       }), { status: 200, headers: { 'Content-Type': 'application/json' } })
     );
     vi.stubGlobal('fetch', fetchMock);
-    const { EmbeddingClient } = await import('../../src/server/embedding/client.js');
+    const { EmbeddingClient } = await import('@crossfadio/core/server/embedding/client.js');
     const client = new EmbeddingClient({
       baseUrl: 'https://tokenhub.example/v1',
       apiKey: 'embedding-key',
@@ -93,7 +93,7 @@ describe('EmbeddingClient', () => {
     vi.stubGlobal('fetch', vi.fn(async () =>
       new Response('embedding unavailable', { status: 503, statusText: 'Unavailable' })
     ));
-    const { EmbeddingClient } = await import('../../src/server/embedding/client.js');
+    const { EmbeddingClient } = await import('@crossfadio/core/server/embedding/client.js');
     const client = new EmbeddingClient({
       baseUrl: 'https://embedding.example/v1',
       apiKey: 'embedding-key',

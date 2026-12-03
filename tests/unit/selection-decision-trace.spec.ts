@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { selectionDecisionTraceSchema } from '../../src/shared/selection.js';
+import { selectionDecisionTraceSchema } from '@crossfadio/core/shared/selection.js';
 import {
   createSelectionTraceCollector,
   projectSelectionTraceForLog,
   projectSelectionTraceForPrompt
-} from '../../src/server/dj/selection-trace-projections.js';
-import { createSelectionDecisionRecorder } from '../../src/server/music-agent/selection-policy/decision-trace.js';
+} from '@crossfadio/core/server/dj/selection-trace-projections.js';
+import { createSelectionDecisionRecorder } from '@crossfadio/core/server/music-agent/selection-policy/decision-trace.js';
 
 describe('selection decision trace', () => {
   it('collects phase decisions into one versioned shared trace with stable reason codes', () => {

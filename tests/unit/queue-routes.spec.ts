@@ -15,11 +15,11 @@ beforeEach(async () => {
   dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'crossfadio-queue-routes-'));
   process.env.CROSSFADIO_DATA_DIR = dataDir;
 
-  const { _resetDbForTest, initDb } = await import('../../src/server/store/db');
+  const { _resetDbForTest, initDb } = await import('@crossfadio/core/server/store/db.js');
   _resetDbForTest();
   initDb();
 
-  const q = await import('../../src/server/store/queue');
+  const q = await import('@crossfadio/core/server/store/queue.js');
   q.setQueue('test-user', []);
 });
 
@@ -51,7 +51,7 @@ describe('queue routes', () => {
   it('updates in-memory queue state from renderer payload', async () => {
     const handler = createSetQueueStateHandler();
     const res = createJsonResponse();
-    const q = await import('../../src/server/store/queue');
+    const q = await import('@crossfadio/core/server/store/queue.js');
 
     handler({
       body: {
@@ -78,7 +78,7 @@ describe('queue routes', () => {
       write: vi.fn((chunk: string) => frames.push(chunk))
     } as never);
     const handler = createSetQueueStateHandler();
-    const q = await import('../../src/server/store/queue');
+    const q = await import('@crossfadio/core/server/store/queue.js');
 
     handler({
       body: {
@@ -98,8 +98,8 @@ describe('queue routes', () => {
   it('normalizes an empty cover URL before persistence so a fresh queue load keeps the state', async () => {
     const handler = createSetQueueStateHandler();
     const response = createJsonResponse();
-    const q = await import('../../src/server/store/queue');
-    const { getPref, setPref } = await import('../../src/server/store/prefs');
+    const q = await import('@crossfadio/core/server/store/queue.js');
+    const { getPref, setPref } = await import('@crossfadio/core/server/store/prefs.js');
 
     handler({
       body: {
@@ -133,7 +133,7 @@ describe('queue routes', () => {
   it('records temporary bans from renderer queue removals while updating queue state', async () => {
     const handler = createSetQueueStateHandler();
     const res = createJsonResponse();
-    const q = await import('../../src/server/store/queue');
+    const q = await import('@crossfadio/core/server/store/queue.js');
 
     handler({
       body: {
@@ -148,8 +148,8 @@ describe('queue routes', () => {
       userId: 'test-user'
     } as never, res as never, vi.fn());
 
-    const { getActiveTemporaryQueueBanDedupeState } = await import('../../src/server/store/temporary-bans');
-    const { buildCandidateDedupeKey } = await import('../../src/server/music-agent/candidates');
+    const { getActiveTemporaryQueueBanDedupeState } = await import('@crossfadio/core/server/store/temporary-bans.js');
+    const { buildCandidateDedupeKey } = await import('@crossfadio/core/server/music-agent/candidates.js');
     const bans = getActiveTemporaryQueueBanDedupeState('test-user', new Date());
 
     expect(res.body).toMatchObject({
@@ -164,7 +164,7 @@ describe('queue routes', () => {
   });
 
   it('expires temporary queue bans after one day', async () => {
-    const { recordTemporaryQueueBans, getActiveTemporaryQueueBanDedupeState } = await import('../../src/server/store/temporary-bans');
+    const { recordTemporaryQueueBans, getActiveTemporaryQueueBanDedupeState } = await import('@crossfadio/core/server/store/temporary-bans.js');
     const now = new Date('2026-06-04T08:00:00.000Z');
 
     recordTemporaryQueueBans('test-user', [
@@ -194,7 +194,7 @@ describe('queue routes', () => {
       userId: 'test-user'
     } as never, res as never, vi.fn());
 
-    const q = await import('../../src/server/store/queue');
+    const q = await import('@crossfadio/core/server/store/queue.js');
     expect(res.statusCode).toBe(400);
     expect(res.body).toEqual({ ok: false, error: 'invalid body' });
     expect(q.getQueue('test-user')).toEqual([]);
@@ -202,7 +202,7 @@ describe('queue routes', () => {
 
   it('rejects an out-of-order full snapshot with the authoritative queue and revision', async () => {
     const handler = createSetQueueStateHandler();
-    const q = await import('../../src/server/store/queue');
+    const q = await import('@crossfadio/core/server/store/queue.js');
     const initialRevision = q.getQueueStateRevision('test-user');
     const fresh = createJsonResponse();
     handler({
@@ -241,7 +241,7 @@ describe('queue routes', () => {
 
   it('commits queue state and temporary bans atomically and replays a mutation idempotently', async () => {
     const handler = createSetQueueStateHandler();
-    const q = await import('../../src/server/store/queue');
+    const q = await import('@crossfadio/core/server/store/queue.js');
     const body = {
       queue: ['kept'],
       currentIndex: 0,
@@ -254,7 +254,7 @@ describe('queue routes', () => {
     const second = createJsonResponse();
     handler({ body, userId: 'test-user' } as never, second as never, vi.fn());
 
-    const { getDb } = await import('../../src/server/store/db');
+    const { getDb } = await import('@crossfadio/core/server/store/db.js');
     expect(first.body).toMatchObject({
       ok: true,
       revision: body.revision + 1,
@@ -274,7 +274,7 @@ describe('queue routes', () => {
 
   it('returns the current authoritative snapshot when an old successful mutation is replayed after a newer one', async () => {
     const handler = createSetQueueStateHandler();
-    const q = await import('../../src/server/store/queue');
+    const q = await import('@crossfadio/core/server/store/queue.js');
     const initialRevision = q.getQueueStateRevision('test-user');
     const firstBody = {
       queue: ['first'], currentIndex: 0, revision: initialRevision,
@@ -312,7 +312,7 @@ describe('queue routes', () => {
 
   it('rejects queue and temporary-ban payloads above the business limits', async () => {
     const handler = createSetQueueStateHandler();
-    const q = await import('../../src/server/store/queue');
+    const q = await import('@crossfadio/core/server/store/queue.js');
     const revision = q.getQueueStateRevision('test-user');
 
     for (const body of [
@@ -344,8 +344,8 @@ describe('queue routes', () => {
   });
 
   it('discards oversized persisted queue state and bounds active temporary bans', async () => {
-    const { setPref } = await import('../../src/server/store/prefs');
-    const q = await import('../../src/server/store/queue');
+    const { setPref } = await import('@crossfadio/core/server/store/prefs.js');
+    const q = await import('@crossfadio/core/server/store/queue.js');
     setPref('persisted-overflow-user', 'queue.state.v2', {
       queue: Array.from({ length: 101 }, (_, index) => ({ ncmId: `persisted-${index}` })),
       currentIndex: 0,
@@ -358,7 +358,7 @@ describe('queue routes', () => {
     });
 
     const { recordTemporaryQueueBans, getActiveTemporaryQueueBans } = await import(
-      '../../src/server/store/temporary-bans'
+      '@crossfadio/core/server/store/temporary-bans.js'
     );
     const now = new Date('2026-06-04T08:00:00.000Z');
     for (let batch = 0; batch < 3; batch += 1) {
@@ -375,7 +375,7 @@ describe('queue routes', () => {
   });
 
   it('rolls back both queue state and temporary bans when the durable mutation fails', async () => {
-    const { getDb } = await import('../../src/server/store/db');
+    const { getDb } = await import('@crossfadio/core/server/store/db.js');
     getDb().exec(`
       CREATE TEMP TRIGGER fail_queue_state_mutation
       BEFORE INSERT ON queue_state_mutations
@@ -384,7 +384,7 @@ describe('queue routes', () => {
       END;
     `);
     const handler = createSetQueueStateHandler();
-    const q = await import('../../src/server/store/queue');
+    const q = await import('@crossfadio/core/server/store/queue.js');
     const revision = q.getQueueStateRevision('test-user');
 
     expect(() => handler({
@@ -396,14 +396,14 @@ describe('queue routes', () => {
       userId: 'test-user'
     } as never, createJsonResponse() as never, vi.fn())).toThrow('injected queue mutation failure');
 
-    const { getActiveTemporaryQueueBanDedupeState } = await import('../../src/server/store/temporary-bans');
+    const { getActiveTemporaryQueueBanDedupeState } = await import('@crossfadio/core/server/store/temporary-bans.js');
     expect(q.getQueue('test-user')).toEqual([]);
     expect(q.getQueueStateRevision('test-user')).toBe(revision);
     expect(getActiveTemporaryQueueBanDedupeState('test-user').ids.has('must-not-ban')).toBe(false);
   });
 
   it('returns liked songs without replacing the playback queue', async () => {
-    const queueStore = await import('../../src/server/store/queue');
+    const queueStore = await import('@crossfadio/core/server/store/queue.js');
     queueStore.setQueue('test-user', [{ ncmId: 'currently-playing', name: 'Current Song' }]);
 
     const handler = createGetLikedQueueHandler();

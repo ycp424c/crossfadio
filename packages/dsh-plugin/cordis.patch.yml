@@ -1,0 +1,13 @@
+- insert:
+    - id: crossfadio
+      name: dsh-plugin-crossfadio
+    - id: preset-crossfadio-dj
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: crossfadio-dj
+        name: Crossfadio AI DJ
+        description: 私人 AI DJ 电台助手：围绕网易云音乐双卡座电台提供实时点歌、接歌、指令控制与个人品味解读。
+        order: 20
+        plugins:
+          - id: crossfadio-dj-persona
+            name: dsh-plugin-crossfadio/dj-preset

@@ -1,43 +1,55 @@
-import { LlmClient, type LlmConfig } from '../llm/client.js';
-import { getConfig } from '../config.js';
-import { EmbeddingClient } from '../embedding/client.js';
-import { getLogger } from '../logger.js';
-import type { NcmClient } from '../ncm/client.js';
+import { LlmClient, type LlmConfig } from '@crossfadio/core/server/llm/client.js';
+import { getConfig } from '@crossfadio/core/server/config.js';
+import { EmbeddingClient } from '@crossfadio/core/server/embedding/client.js';
+import { getLogger } from '@crossfadio/core/server/logger.js';
+import type { NcmClient } from '@crossfadio/core/server/ncm/client.js';
 import {
   createMusicAgentSelectionAdapter,
   type MusicAgentSelectionAdapter
-} from '../dj-memory/music-agent-adapter.js';
-import { buildDjMemorySnapshot } from '../dj-memory/snapshot.js';
-import { CandidatePool } from './candidates.js';
+} from '@crossfadio/core/server/dj-memory/music-agent-adapter.js';
+import { buildDjMemorySnapshot } from '@crossfadio/core/server/dj-memory/snapshot.js';
+import { CandidatePool } from '@crossfadio/core/server/music-agent/candidates.js';
 import { runMusicAgentLoop } from './loop.js';
-import { createMusicAgentTools } from './tools.js';
-import type { MusicAgentEmbeddingClient } from './semantic-recall.js';
+import { createMusicAgentTools } from '@crossfadio/core/server/music-agent/tools.js';
+import type { MusicAgentEmbeddingClient } from '@crossfadio/core/server/music-agent/semantic-recall.js';
 import {
   createDefaultWebMusicDiscoveryProvider,
   type WebMusicDiscoveryProvider
-} from './web-discovery.js';
+} from '@crossfadio/core/server/music-agent/web-discovery.js';
 import type { MusicAgentFallbackLogEvent } from './loop.js';
 import type {
   AgentBudget,
-  MusicAgentRuntimeContext,
+  ChatRecommendAction,
+  ChatRecommendInput,
   MusicAgentLlmClient,
+  MusicAgentProgress,
+  MusicAgentProgressStage,
   MusicAgentRunOutput,
+  MusicAgentRuntimeContext,
+  PickNextInput,
   PromptJsonStatus
-} from './schema.js';
-import { parseAutoFillBatchSize } from '../../shared/dj.js';
+} from '@crossfadio/core/server/music-agent/schema.js';
+export type {
+  ChatRecommendAction,
+  ChatRecommendInput,
+  MusicAgentProgress,
+  MusicAgentProgressStage,
+  PickNextInput
+} from '@crossfadio/core/server/music-agent/schema.js';
+import { parseAutoFillBatchSize } from '@crossfadio/core/shared/dj.js';
 import {
   createFinalShortlistAssessmentPersister,
   createFinalShortlistEnricher,
   type FinalShortlistEnricher,
   type TrackAssessmentPersister
-} from './final-shortlist-enrichment.js';
-import type { LyricsSelectionMode } from './track-understanding.js';
-import { createSelectionDecisionRecorder } from './selection-policy/decision-trace.js';
-import { buildSelectionPolicyReplayCases } from './selection-policy/replay-case.js';
-import { rankOptionsFromContext } from './rank.js';
-import { recordSelectionPolicyReplayCases } from '../store/selection-replay.js';
-import type { SelectionDecision } from '../../shared/selection.js';
-import { parseSelectionIntent } from './selection-intent.js';
+} from '@crossfadio/core/server/music-agent/final-shortlist-enrichment.js';
+import type { LyricsSelectionMode } from '@crossfadio/core/server/music-agent/track-understanding.js';
+import { createSelectionDecisionRecorder } from '@crossfadio/core/server/music-agent/selection-policy/decision-trace.js';
+import { buildSelectionPolicyReplayCases } from '@crossfadio/core/server/music-agent/selection-policy/replay-case.js';
+import { rankOptionsFromContext } from '@crossfadio/core/server/music-agent/rank.js';
+import { recordSelectionPolicyReplayCases } from '@crossfadio/core/server/store/selection-replay.js';
+import type { SelectionDecision } from '@crossfadio/core/shared/selection.js';
+import { parseSelectionIntent } from '@crossfadio/core/server/music-agent/selection-intent.js';
 
 const TRACK_ANALYZER_VERSION = 'lyrics-selection-v1';
 const sharedDefaultFinalShortlistEnrichers = new WeakMap<
@@ -73,48 +85,6 @@ export type MusicAgentFallbackStats = {
 export type MusicAgentFallbackStatsTracker = {
   record(event: MusicAgentFallbackLogEvent): MusicAgentFallbackStats;
   snapshot(): MusicAgentFallbackStats;
-};
-
-export type PickNextInput = {
-  userId: string;
-  ncmClient: NcmClient;
-  signal?: AbortSignal;
-  includeDailyTheme?: boolean;
-  excludeTrackIds?: Set<string>;
-  excludeTrackDedupeKeys?: Set<string>;
-  targetPickCount?: number;
-  selectionAdapter?: MusicAgentSelectionAdapter;
-  now?: Date;
-  onProgress?: (progress: MusicAgentProgress) => void;
-  replayRunId?: string;
-  onReplayObservation?: (observation: {
-    candidateCount: number;
-    promptJsonStatus: PromptJsonStatus;
-  }) => void;
-};
-
-export type MusicAgentProgressStage = 'recall' | 'filtering' | 'balancing' | 'finalizing';
-
-export type MusicAgentProgress = {
-  stage: MusicAgentProgressStage;
-  selectionDecisions: SelectionDecision[];
-  candidates: Array<{ id: string; name: string; artist: string }>;
-};
-
-type ChatRecommendAction = {
-  pick?: {
-    query?: string;
-  };
-};
-
-export type ChatRecommendInput = {
-  userId: string;
-  ncmClient: NcmClient;
-  userText: string;
-  actions?: ChatRecommendAction[];
-  signal?: AbortSignal;
-  now?: Date;
-  selectionAdapter?: MusicAgentSelectionAdapter;
 };
 
 export class MusicAgent {

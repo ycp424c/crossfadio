@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildDjSessionContinuity } from '../../src/server/dj-memory/session-continuity';
+import { buildDjSessionContinuity } from '@crossfadio/core/server/dj-memory/session-continuity.js';
 
 describe('DJ Session continuity', () => {
   const now = new Date('2026-07-17T04:00:00.000Z');

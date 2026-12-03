@@ -1,11 +1,11 @@
 import type { Request, Response, NextFunction } from 'express';
-import { getLogger } from '../../logger.js';
-import { getUserById } from '../../store/users.js';
-import { getUserAccessStatus } from '../../store/user-access-controls.js';
+import { getLogger } from '@crossfadio/core/server/logger.js';
+import { getUserById } from '@crossfadio/core/server/store/users.js';
+import { getUserAccessStatus } from '@crossfadio/core/server/store/user-access-controls.js';
 import {
   markPersonalDjContextTokenUsed,
   resolvePersonalDjContextToken
-} from '../../store/personal-dj-context-tokens.js';
+} from '@crossfadio/core/server/store/personal-dj-context-tokens.js';
 
 export type PersonalDjContextBridgeRequest = Request & {
   userId: string;

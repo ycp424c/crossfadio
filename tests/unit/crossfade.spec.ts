@@ -4,7 +4,7 @@ import {
   buildEqualPowerCurves,
   dbToGain,
   gainToDb
-} from '../../src/renderer/audio/crossfade';
+} from '@crossfadio/core/audio/crossfade.js';
 
 class FakeAudioParam {
   readonly calls: string[] = [];

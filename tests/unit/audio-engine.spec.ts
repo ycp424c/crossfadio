@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { AudioContextLike } from '../../src/renderer/audio/engine';
-import { DualDeckAudioEngine } from '../../src/renderer/audio/engine';
+import type { AudioContextLike } from '@crossfadio/core/audio/engine.js';
+import { DualDeckAudioEngine } from '@crossfadio/core/audio/engine.js';
 
 class FakeAudioNode {
   connect(): void {}

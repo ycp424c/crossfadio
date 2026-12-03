@@ -5,9 +5,9 @@ import {
   buildLoopMessages,
   FINAL_PICK_RESPONSE_FORMAT,
   validateMusicAgentPromptJson
-} from '../../src/server/music-agent/prompts.js';
-import type { MusicAgentContextSummary, MusicAgentRuntimeContext } from '../../src/server/music-agent/schema.js';
-import type { ShortlistPromptPacket, TrackAssessment } from '../../src/server/music-agent/track-understanding.js';
+} from '@crossfadio/core/server/music-agent/prompts.js';
+import type { MusicAgentContextSummary, MusicAgentRuntimeContext } from '@crossfadio/core/server/music-agent/schema.js';
+import type { ShortlistPromptPacket, TrackAssessment } from '@crossfadio/core/server/music-agent/track-understanding.js';
 
 const context: MusicAgentContextSummary = {
   request: 'auto-fill',

@@ -2,28 +2,28 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { resetConfigForTest } from '../../src/server/config';
-import { getDb, initDb, _resetDbForTest } from '../../src/server/store/db';
-import { getRecentDjEvents } from '../../src/server/store/dj-events';
-import { getQueue, setQueue } from '../../src/server/store/queue';
+import { resetConfigForTest } from '@crossfadio/core/server/config.js';
+import { getDb, initDb, _resetDbForTest } from '@crossfadio/core/server/store/db.js';
+import { getRecentDjEvents } from '@crossfadio/core/server/store/dj-events.js';
+import { getQueue, setQueue } from '@crossfadio/core/server/store/queue.js';
 import {
   createExplicitExclusion,
   listActiveExplicitExclusions
-} from '../../src/server/store/explicit-exclusions';
+} from '@crossfadio/core/server/store/explicit-exclusions.js';
 import {
   extractQueueDirectiveFromText,
   handleChatMessage
 } from '../../src/server/http/chat-sse-worker';
-import type { NcmClient } from '../../src/server/ncm/client';
-import type { Fragments } from '../../src/server/agent/schema';
-import { createListeningEpisode } from '../../src/server/store/listening-episodes';
-import { getRecentMessages, getUnextractedMessages } from '../../src/server/store/messages';
-import { getPreferenceExtractionBatchBySource } from '../../src/server/store/preference-extraction-batches';
-import { PREFERENCE_EXTRACTION_VERSION } from '../../src/server/music-agent/preference-extraction';
+import type { NcmClient } from '@crossfadio/core/server/ncm/client.js';
+import type { Fragments } from '@crossfadio/core/server/agent/schema.js';
+import { createListeningEpisode } from '@crossfadio/core/server/store/listening-episodes.js';
+import { getRecentMessages, getUnextractedMessages } from '@crossfadio/core/server/store/messages.js';
+import { getPreferenceExtractionBatchBySource } from '@crossfadio/core/server/store/preference-extraction-batches.js';
+import { PREFERENCE_EXTRACTION_VERSION } from '@crossfadio/core/server/music-agent/preference-extraction.js';
 import {
   getSelectionRotationSnapshot,
   recordSelectionRotationRound
-} from '../../src/server/store/selection-rotation';
+} from '@crossfadio/core/server/store/selection-rotation.js';
 import { createSseChatHandler } from '../../src/server/http/routes/sse-events';
 import {
   acquireResourcePermit,
@@ -41,17 +41,17 @@ const mocks = vi.hoisted(() => ({
 
 let capturedFragments: Fragments | null = null;
 
-vi.mock('../../src/server/agent/compute', () => ({
+vi.mock('@crossfadio/core/server/agent/compute.js', () => ({
   computeStream: mocks.computeStream
 }));
 
-vi.mock('../../src/server/dj-memory/snapshot', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../src/server/dj-memory/snapshot')>();
+vi.mock('@crossfadio/core/server/dj-memory/snapshot.js', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@crossfadio/core/server/dj-memory/snapshot.js')>();
   mocks.buildDjMemorySnapshot.mockImplementation(actual.buildDjMemorySnapshot);
   return { ...actual, buildDjMemorySnapshot: mocks.buildDjMemorySnapshot };
 });
 
-vi.mock('../../src/server/weather', () => ({
+vi.mock('@crossfadio/core/server/weather.js', () => ({
   fetchWeather: mocks.fetchWeather
 }));
 

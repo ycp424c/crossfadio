@@ -2,15 +2,15 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { _resetDbForTest, initDb } from '../../src/server/store/db';
-import { saveMessage } from '../../src/server/store/messages';
+import { _resetDbForTest, initDb } from '@crossfadio/core/server/store/db.js';
+import { saveMessage } from '@crossfadio/core/server/store/messages.js';
 import {
   applyPreferenceExtractionOutput,
   enqueuePreferenceExtractionMessage,
   recordPreferenceExtractionFailure,
   runPreferenceExtractionBatch
-} from '../../src/server/music-agent/preference-extraction';
-import { listEffectivePreferenceEvidence } from '../../src/server/store/preference-evidence';
+} from '@crossfadio/core/server/music-agent/preference-extraction.js';
+import { listEffectivePreferenceEvidence } from '@crossfadio/core/server/store/preference-evidence.js';
 import {
   claimPreferenceExtractionBatch,
   createPreferenceExtractionBatch,
@@ -18,8 +18,8 @@ import {
   getPreferenceExtractionBatch,
   listDuePreferenceExtractionBatches,
   markPreferenceExtractionBatchRetryable
-} from '../../src/server/store/preference-extraction-batches';
-import { createPreferenceExtractionWorker } from '../../src/server/jobs/preference-extraction-worker';
+} from '@crossfadio/core/server/store/preference-extraction-batches.js';
+import { createPreferenceExtractionWorker } from '@crossfadio/core/server/jobs/preference-extraction-worker.js';
 
 const originalDataDir = process.env.CROSSFADIO_DATA_DIR;
 let dataDir: string;

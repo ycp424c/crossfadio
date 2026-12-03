@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { estimateTtsTextUnits, truncateTtsText, TENCENT_TTS_MAX_INPUT_UNITS } from '../../src/server/tts/client.js';
+import { estimateTtsTextUnits, truncateTtsText, TENCENT_TTS_MAX_INPUT_UNITS } from '@crossfadio/core/server/tts/client.js';
 
 describe('estimateTtsTextUnits', () => {
   it('counts CJK characters as one unit each', () => {

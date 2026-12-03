@@ -2,12 +2,12 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { initDb, _resetDbForTest, getDb } from '../../src/server/store/db';
+import { initDb, _resetDbForTest, getDb } from '@crossfadio/core/server/store/db.js';
 import {
   reserveDailyCredits,
   DailyCreditsQuotaError,
   getDailyCreditsUsage
-} from '../../src/server/store/resource-usage';
+} from '@crossfadio/core/server/store/resource-usage.js';
 
 const originalDataDir = process.env.CROSSFADIO_DATA_DIR;
 let dataDir: string;

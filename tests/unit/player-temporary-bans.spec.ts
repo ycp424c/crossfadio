@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { mergeQueueTracksById } from '../../src/renderer/playerTemporaryBans';
-import type { QueueTrackDto } from '../../src/shared/schema';
+import type { QueueTrackDto } from '@crossfadio/core/shared/schema.js';
 
 function track(id: string, name: string): QueueTrackDto {
   return {

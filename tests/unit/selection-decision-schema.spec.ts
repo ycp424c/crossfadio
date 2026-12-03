@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   selectionDecisionTraceSchema,
   selectionJourneySseEventSchema
-} from '../../src/shared/selection';
+} from '@crossfadio/core/shared/selection.js';
 
 describe('Selection Decision Trace schema', () => {
   it('upgrades a v1 source-attributed phase decision to the current schema', () => {

@@ -17,7 +17,7 @@ import {
   shouldConsumeQueueAutoplayTarget,
   skipCurrentQueueTrack
 } from '../../src/renderer/playerQueueRuntime';
-import type { QueueTrackDto } from '../../src/shared/schema';
+import type { QueueTrackDto } from '@crossfadio/core/shared/schema.js';
 
 describe('player queue runtime', () => {
   it('only applies complete authoritative queue snapshots with a newer revision', () => {

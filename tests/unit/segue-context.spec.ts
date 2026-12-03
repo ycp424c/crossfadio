@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildSegueTrackContext, extractTagsFromWikiSummary } from '../../src/server/agent/segue-context';
+import { buildSegueTrackContext, extractTagsFromWikiSummary } from '@crossfadio/core/server/agent/segue-context.js';
 
 describe('extractTagsFromWikiSummary', () => {
   it('extracts style/tag names from nested wiki payload', () => {

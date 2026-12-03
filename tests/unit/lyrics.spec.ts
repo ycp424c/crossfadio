@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getActiveLyricIndex, parseSyncedLyrics } from '../../src/renderer/audio/lyrics';
+import { getActiveLyricIndex, parseSyncedLyrics } from '@crossfadio/core/audio/lyrics.js';
 
 describe('parseSyncedLyrics', () => {
   it('parses timestamped lrc lines and ignores metadata lines', () => {

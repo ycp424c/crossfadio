@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
-import type { QueueTrackDto } from '../../src/shared/schema';
-import type { SelectionJourneySnapshot } from '../../src/shared/selection';
+import type { QueueTrackDto } from '@crossfadio/core/shared/schema.js';
+import type { SelectionJourneySnapshot } from '@crossfadio/core/shared/selection.js';
 import {
   emitPersistentSse,
   setAudioPosition,

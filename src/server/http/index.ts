@@ -4,9 +4,9 @@ import { createServer, type Server } from 'node:http';
 import path from 'node:path';
 import express from 'express';
 import cors from 'cors';
-import { getConfig } from '../config.js';
+import { getConfig } from '@crossfadio/core/server/config.js';
 import { getHealthHandler } from './routes/health.js';
-import type { NcmProcessManager } from '../ncm/spawn.js';
+import type { NcmProcessManager } from '@crossfadio/core/server/ncm/spawn.js';
 import { createNcmStatusHandler } from './routes/ncm.js';
 import type { NcmAuthService } from '../ncm/auth.js';
 import {
@@ -65,8 +65,8 @@ import { adminMiddleware } from './middleware/admin.js';
 import { personalDjContextBridgeAuth } from './middleware/personalDjContextBridgeAuth.js';
 import { createSseEventsHandler, createSseChatHandler, createSseCancelRecommendHandler } from './routes/sse-events.js';
 import { qrCreateLimiter, qrStatusLimiter } from './middleware/ip-rate-limit.js';
-import { safeOperationalError } from '../errors/safe-operational-error.js';
-import { getLogger } from '../logger.js';
+import { safeOperationalError } from '@crossfadio/core/server/errors/safe-operational-error.js';
+import { getLogger } from '@crossfadio/core/server/logger.js';
 import { handleAsync } from './async-handler.js';
 
 export type LocalServer = {

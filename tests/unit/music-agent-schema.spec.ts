@@ -14,7 +14,7 @@ import {
   queryPlanSchema,
   queryFunnelEntrySchema,
   webMusicDiscoveryInputSchema
-} from '../../src/server/music-agent/schema';
+} from '@crossfadio/core/server/music-agent/schema.js';
 
 describe('music-agent schema', () => {
   it('accepts all first-version tool names', () => {

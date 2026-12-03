@@ -10,7 +10,7 @@ beforeEach(async () => {
   vi.resetModules();
   dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'crossfadio-msg-'));
   process.env.CROSSFADIO_DATA_DIR = dataDir;
-  const { initDb } = await import('../../src/server/store/db');
+  const { initDb } = await import('@crossfadio/core/server/store/db.js');
   initDb();
 });
 
@@ -21,13 +21,13 @@ afterEach(() => {
 
 describe('messages store', () => {
   it('saveMessage returns a positive id', async () => {
-    const { saveMessage } = await import('../../src/server/store/messages');
+    const { saveMessage } = await import('@crossfadio/core/server/store/messages.js');
     const id = saveMessage('test-user', 'user', 'hello');
     expect(id).toBeGreaterThan(0);
   });
 
   it('getRecentMessages returns messages in chronological order', async () => {
-    const { saveMessage, getRecentMessages } = await import('../../src/server/store/messages');
+    const { saveMessage, getRecentMessages } = await import('@crossfadio/core/server/store/messages.js');
     saveMessage('test-user', 'user', 'first');
     saveMessage('test-user', 'assistant', 'second');
     const msgs = getRecentMessages('test-user', 20);
@@ -37,14 +37,14 @@ describe('messages store', () => {
   });
 
   it('getRecentMessages respects the limit', async () => {
-    const { saveMessage, getRecentMessages } = await import('../../src/server/store/messages');
+    const { saveMessage, getRecentMessages } = await import('@crossfadio/core/server/store/messages.js');
     for (let i = 0; i < 5; i++) saveMessage('test-user', 'user', `msg ${i}`);
     const msgs = getRecentMessages('test-user', 3);
     expect(msgs).toHaveLength(3);
   });
 
   it('getRecentMessages with withinMinutes returns recent messages', async () => {
-    const { saveMessage, getRecentMessages } = await import('../../src/server/store/messages');
+    const { saveMessage, getRecentMessages } = await import('@crossfadio/core/server/store/messages.js');
     saveMessage('test-user', 'user', 'recent message');
     const msgs = getRecentMessages('test-user', 20, 60);
     expect(msgs.length).toBeGreaterThan(0);
@@ -52,7 +52,7 @@ describe('messages store', () => {
   });
 
   it('getUnextractedMessages returns messages with extracted_at = null', async () => {
-    const { saveMessage, getUnextractedMessages } = await import('../../src/server/store/messages');
+    const { saveMessage, getUnextractedMessages } = await import('@crossfadio/core/server/store/messages.js');
     saveMessage('test-user', 'user', 'hello');
     saveMessage('test-user', 'assistant', 'hi');
     const unextracted = getUnextractedMessages('test-user');
@@ -62,7 +62,7 @@ describe('messages store', () => {
 
   it('markMessagesExtracted sets extracted_at on the given ids', async () => {
     const { saveMessage, getUnextractedMessages, markMessagesExtracted } = await import(
-      '../../src/server/store/messages'
+      '@crossfadio/core/server/store/messages.js'
     );
     const id1 = saveMessage('test-user', 'user', 'first');
     saveMessage('test-user', 'assistant', 'second');

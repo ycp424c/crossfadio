@@ -1,7 +1,7 @@
 import {
   selectionJourneySseEventSchema,
   type SelectionJourneySnapshot
-} from '../shared/selection.js';
+} from '@shared/selection';
 
 export type PlayerSelectionJourneyState = {
   journeys: SelectionJourneySnapshot[];

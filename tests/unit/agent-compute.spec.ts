@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { computeSync, computeStream, AgentError } from '../../src/server/agent/compute';
-import type { Fragments } from '../../src/server/agent/schema';
+import { computeSync, computeStream, AgentError } from '@crossfadio/core/server/agent/compute.js';
+import type { Fragments } from '@crossfadio/core/server/agent/schema.js';
 import { FakeLlmClient } from '../support/fake-llm';
 
 function mockFetch(handler: (url: string, init?: RequestInit) => Promise<Response>): void {
@@ -178,7 +178,7 @@ describe('computeStream', () => {
       trace: { triggeredBy: 'segue-hook', lastDecision: null }
     };
 
-    const events: import('../../src/server/agent/schema').AgentEvent[] = [];
+    const events: import('@crossfadio/core/server/agent/schema.js').AgentEvent[] = [];
     for await (const evt of computeStream(fragments, { llmConfig })) {
       events.push(evt);
     }
@@ -232,7 +232,7 @@ describe('computeStream', () => {
       trace: { triggeredBy: 'segue-hook', lastDecision: null }
     };
 
-    const events: import('../../src/server/agent/schema').AgentEvent[] = [];
+    const events: import('@crossfadio/core/server/agent/schema.js').AgentEvent[] = [];
     for await (const evt of computeStream(fragments, { llmConfig })) {
       events.push(evt);
     }

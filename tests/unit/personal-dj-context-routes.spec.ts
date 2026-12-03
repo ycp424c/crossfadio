@@ -3,16 +3,16 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { NextFunction, Request, Response } from 'express';
-import { resetConfigForTest } from '../../src/server/config';
-import { initDb, _resetDbForTest } from '../../src/server/store/db';
+import { resetConfigForTest } from '@crossfadio/core/server/config.js';
+import { initDb, _resetDbForTest } from '@crossfadio/core/server/store/db.js';
 import { loadAllowlist } from '../../src/server/allowlist';
-import { upsertUser } from '../../src/server/store/users';
-import { setUserAccessStatus } from '../../src/server/store/user-access-controls';
+import { upsertUser } from '@crossfadio/core/server/store/users.js';
+import { setUserAccessStatus } from '@crossfadio/core/server/store/user-access-controls.js';
 import {
   createPersonalDjContextToken,
   listPersonalDjContextTokens,
   revokePersonalDjContextToken
-} from '../../src/server/store/personal-dj-context-tokens';
+} from '@crossfadio/core/server/store/personal-dj-context-tokens.js';
 import { authMiddleware } from '../../src/server/http/middleware/auth';
 import { personalDjContextBridgeAuth } from '../../src/server/http/middleware/personalDjContextBridgeAuth';
 import {
@@ -21,8 +21,8 @@ import {
   createPostPersonalDjContextHandler,
   createRevokePersonalDjContextTokenHandler
 } from '../../src/server/http/routes/personal-dj-context';
-import { getPersonalDjContextSnapshot } from '../../src/server/store/personal-dj-context';
-import { getRecentDjEvents } from '../../src/server/store/dj-events';
+import { getPersonalDjContextSnapshot } from '@crossfadio/core/server/store/personal-dj-context.js';
+import { getRecentDjEvents } from '@crossfadio/core/server/store/dj-events.js';
 
 const originalDataDir = process.env.CROSSFADIO_DATA_DIR;
 const originalEnv = { ...process.env };

@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { NCM_QR_CODE } from '../../src/shared/schema';
+import { NCM_QR_CODE } from '@crossfadio/core/shared/schema.js';
 
 const originalDataDir = process.env.CROSSFADIO_DATA_DIR;
 const originalJwtSecret = process.env.CROSSFADIO_JWT_SECRET;
@@ -40,9 +40,9 @@ beforeEach(async () => {
   process.env.CROSSFADIO_LLM_MODEL = 'gpt-test';
   process.env.CROSSFADIO_TTS_BASE_URL = 'http://localhost:8080/tts';
   process.env.CROSSFADIO_TTS_API_KEY = 'sk-test-tts';
-  const { initDb } = await import('../../src/server/store/db');
+  const { initDb } = await import('@crossfadio/core/server/store/db.js');
   const { loadAllowlist } = await import('../../src/server/allowlist');
-  const { resetConfigForTest } = await import('../../src/server/config');
+  const { resetConfigForTest } = await import('@crossfadio/core/server/config.js');
   resetConfigForTest();
   initDb();
   // Create empty allowlist
@@ -192,7 +192,7 @@ describe('NcmAuthService.checkQr', () => {
     fs.writeFileSync(path.join(dataDir, 'allowlist.json'), '["12345"]');
     const { loadAllowlist } = await import('../../src/server/allowlist');
     loadAllowlist();
-    const { setUserAccessStatus } = await import('../../src/server/store/user-access-controls');
+    const { setUserAccessStatus } = await import('@crossfadio/core/server/store/user-access-controls.js');
     setUserAccessStatus('12345', 'suspended');
 
     const client = makeClient({
@@ -213,7 +213,7 @@ describe('NcmAuthService.checkQr', () => {
     expect(result.hint).toBe('forbidden');
     expect(result.hasCookie).toBe(false);
     expect(result.token).toBeUndefined();
-    const { getBlockedAttempts } = await import('../../src/server/store/users');
+    const { getBlockedAttempts } = await import('@crossfadio/core/server/store/users.js');
     const attempts = getBlockedAttempts();
     expect(attempts.some((attempt) => attempt.ncm_id === '12345')).toBe(true);
   });

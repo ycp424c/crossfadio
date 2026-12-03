@@ -11,10 +11,13 @@ export default defineConfig({
   root: path.resolve(__dirname, 'src/renderer'),
   plugins: [react()],
   resolve: {
-    alias: {
-      '@renderer': path.resolve(__dirname, 'src/renderer'),
-      '@shared': path.resolve(__dirname, 'src/shared')
-    }
+    alias: [
+      { find: '@renderer/audio', replacement: path.resolve(__dirname, 'packages/core/src/audio') },
+      { find: '@renderer', replacement: path.resolve(__dirname, 'src/renderer') },
+      { find: '@shared', replacement: path.resolve(__dirname, 'packages/core/src/shared') },
+      { find: /^@crossfadio\/core\/(.*)\.js$/, replacement: `${path.resolve(__dirname, 'packages/core/src')}/$1` },
+      { find: /^@crossfadio\/core\/(.*)$/, replacement: `${path.resolve(__dirname, 'packages/core/src')}/$1` }
+    ]
   },
   server: {
     port: 5173,

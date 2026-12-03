@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { SelectionJourneySnapshot } from '../../src/shared/selection';
+import type { SelectionJourneySnapshot } from '@crossfadio/core/shared/selection.js';
 import {
   applyPlayerSelectionJourneySnapshot,
   mergePlayerSelectionJourneyHistoryRestore,

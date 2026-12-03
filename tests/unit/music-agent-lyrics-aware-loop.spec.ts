@@ -1,20 +1,20 @@
 import { describe, expect, it, vi } from 'vitest';
-import { CandidatePool } from '../../src/server/music-agent/candidates.js';
+import { CandidatePool } from '@crossfadio/core/server/music-agent/candidates.js';
 import { runMusicAgentLoop } from '../../src/server/music-agent/loop.js';
-import { createSelectionDecisionRecorder } from '../../src/server/music-agent/selection-policy/decision-trace.js';
-import type { FinalShortlistEnricher } from '../../src/server/music-agent/final-shortlist-enrichment.js';
-import type { MusicAgentToolRegistry } from '../../src/server/music-agent/tools.js';
+import { createSelectionDecisionRecorder } from '@crossfadio/core/server/music-agent/selection-policy/decision-trace.js';
+import type { FinalShortlistEnricher } from '@crossfadio/core/server/music-agent/final-shortlist-enrichment.js';
+import type { MusicAgentToolRegistry } from '@crossfadio/core/server/music-agent/tools.js';
 import type {
   AgentBudget,
   MusicAgentContextSummary,
   MusicAgentLlmClient,
   MusicCandidate,
   QueryPlan
-} from '../../src/server/music-agent/schema.js';
+} from '@crossfadio/core/server/music-agent/schema.js';
 import type {
   ShortlistPromptPacket,
   TrackAssessment
-} from '../../src/server/music-agent/track-understanding.js';
+} from '@crossfadio/core/server/music-agent/track-understanding.js';
 
 function budget(overrides: Partial<AgentBudget> = {}): AgentBudget {
   return {

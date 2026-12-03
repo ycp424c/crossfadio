@@ -6,7 +6,7 @@ import {
   recordQueryFunnelSearch,
   searchRunKey,
   trackResultKey
-} from '../../src/server/music-agent/query-funnel';
+} from '@crossfadio/core/server/music-agent/query-funnel.js';
 
 describe('MusicAgent query funnel', () => {
   it('counts repeated query addedCount as unique admitted candidates', () => {

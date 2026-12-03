@@ -1,5 +1,5 @@
 import type { Request, Response, NextFunction } from 'express';
-import { getConfig } from '../../config.js';
+import { getConfig } from '@crossfadio/core/server/config.js';
 
 export function adminMiddleware(req: Request, res: Response, next: NextFunction): void {
   const userId = (req as Request & { userId?: string }).userId;

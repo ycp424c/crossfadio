@@ -2,29 +2,29 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { DJAgent } from '../../src/server/dj-agent';
-import { getDb, initDb, _resetDbForTest } from '../../src/server/store/db';
-import { getRecentDjEvents } from '../../src/server/store/dj-events';
-import { savePersonalDjContext } from '../../src/server/store/personal-dj-context';
-import { getQueue, getQueueRevision, setQueueState } from '../../src/server/store/queue';
-import { getPref, setPref } from '../../src/server/store/prefs';
-import { getSelectionDebugTrace } from '../../src/server/store/selection-debug-traces';
-import { getSelectionJourney } from '../../src/server/store/selection-journeys';
-import { getSelectionRotationSnapshot } from '../../src/server/store/selection-rotation';
-import { createExplicitExclusion } from '../../src/server/store/explicit-exclusions';
+import { DJAgent } from '@crossfadio/core/server/dj-agent/index.js';
+import { getDb, initDb, _resetDbForTest } from '@crossfadio/core/server/store/db.js';
+import { getRecentDjEvents } from '@crossfadio/core/server/store/dj-events.js';
+import { savePersonalDjContext } from '@crossfadio/core/server/store/personal-dj-context.js';
+import { getQueue, getQueueRevision, setQueueState } from '@crossfadio/core/server/store/queue.js';
+import { getPref, setPref } from '@crossfadio/core/server/store/prefs.js';
+import { getSelectionDebugTrace } from '@crossfadio/core/server/store/selection-debug-traces.js';
+import { getSelectionJourney } from '@crossfadio/core/server/store/selection-journeys.js';
+import { getSelectionRotationSnapshot } from '@crossfadio/core/server/store/selection-rotation.js';
+import { createExplicitExclusion } from '@crossfadio/core/server/store/explicit-exclusions.js';
 import {
   buildSourceReservoirIdentity,
   listSourceReservoir,
   recordSourceReservoirFetch
-} from '../../src/server/store/source-reservoir';
-import type { MusicAgentRunOutput } from '../../src/server/music-agent/schema';
+} from '@crossfadio/core/server/store/source-reservoir.js';
+import type { MusicAgentRunOutput } from '@crossfadio/core/server/music-agent/schema.js';
 import type { PickNextInput } from '../../src/server/music-agent';
 
-vi.mock('../../src/server/weather', () => ({
+vi.mock('@crossfadio/core/server/weather.js', () => ({
   fetchWeather: vi.fn(async () => null)
 }));
 
-vi.mock('../../src/server/daily-theme', () => ({
+vi.mock('@crossfadio/core/server/daily-theme.js', () => ({
   getDailyTheme: vi.fn(() => ({
     date: '2026-07-17',
     theme: '盛夏微风',

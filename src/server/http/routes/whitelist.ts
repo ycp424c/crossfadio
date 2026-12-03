@@ -8,8 +8,8 @@ import {
 import {
   getBlockedAttempts,
   deleteBlockedAttempt
-} from '../../store/users.js';
-import { setUserAccessStatus } from '../../store/user-access-controls.js';
+} from '@crossfadio/core/server/store/users.js';
+import { setUserAccessStatus } from '@crossfadio/core/server/store/user-access-controls.js';
 
 // ── GET /api/whitelist ──────────────────────────────────────────────────────────
 

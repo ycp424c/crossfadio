@@ -1,16 +1,16 @@
-import { getLogger } from '../logger.js';
-import { LlmClient } from '../llm/client.js';
+import { getLogger } from '@crossfadio/core/server/logger.js';
+import { LlmClient } from '@crossfadio/core/server/llm/client.js';
 import { resolveLlmConfig } from '../llm/config.js';
 import {
   isForegroundLlmBusy,
   registerForegroundLlmPreemptor
-} from '../llm/foreground-activity.js';
-import { runPreferenceExtractionBatch } from '../music-agent/preference-extraction.js';
+} from '@crossfadio/core/server/llm/foreground-activity.js';
+import { runPreferenceExtractionBatch } from '@crossfadio/core/server/music-agent/preference-extraction.js';
 import {
   createPreferenceExtractionWorker,
   type PreferenceExtractionWorker
-} from './preference-extraction-worker.js';
-import { safeOperationalError } from '../errors/safe-operational-error.js';
+} from '@crossfadio/core/server/jobs/preference-extraction-worker.js';
+import { safeOperationalError } from '@crossfadio/core/server/errors/safe-operational-error.js';
 
 type WorkerOptions = Parameters<typeof createPreferenceExtractionWorker>[0];
 type WorkerLogger = {

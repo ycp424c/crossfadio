@@ -6,8 +6,8 @@ import {
   parseWebDiscoveryFocus,
   parseWebMusicDiscoveryInput,
   selectWebDiscoveryStyle
-} from '../../src/server/music-agent/web-discovery-planning';
-import type { MusicAgentContextSummary, QueryPlan } from '../../src/server/music-agent/schema';
+} from '@crossfadio/core/server/music-agent/web-discovery-planning.js';
+import type { MusicAgentContextSummary, QueryPlan } from '@crossfadio/core/server/music-agent/schema.js';
 
 describe('MusicAgent web discovery planning', () => {
   it('parses tool input with default intent, focus, locale, freshness, anchors, and hint bounds', () => {

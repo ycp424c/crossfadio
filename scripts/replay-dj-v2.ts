@@ -7,21 +7,21 @@ import {
   type ReplayPhaseExpectationInput,
   type exportDjV2Replay,
 } from './export-dj-v2-replay.js';
-import { deriveListeningSignals } from '../src/server/listening/listening-signals.js';
-import { evaluateAdmission } from '../src/server/music-agent/selection-policy/admission.js';
-import { evaluateRecall } from '../src/server/music-agent/selection-policy/recall.js';
-import { evaluateRanking } from '../src/server/music-agent/selection-policy/ranking.js';
-import { selectDiverseBatch } from '../src/server/music-agent/selection-policy/batch.js';
-import { evaluateFinal } from '../src/server/music-agent/selection-policy/final.js';
+import { deriveListeningSignals } from '@crossfadio/core/server/listening/listening-signals.js';
+import { evaluateAdmission } from '@crossfadio/core/server/music-agent/selection-policy/admission.js';
+import { evaluateRecall } from '@crossfadio/core/server/music-agent/selection-policy/recall.js';
+import { evaluateRanking } from '@crossfadio/core/server/music-agent/selection-policy/ranking.js';
+import { selectDiverseBatch } from '@crossfadio/core/server/music-agent/selection-policy/batch.js';
+import { evaluateFinal } from '@crossfadio/core/server/music-agent/selection-policy/final.js';
 import {
   cloneReplayPressure,
   restoreReplayPressure
-} from '../src/server/music-agent/selection-policy/replay-case.js';
-import type { MusicCandidate } from '../src/server/music-agent/schema.js';
+} from '@crossfadio/core/server/music-agent/selection-policy/replay-case.js';
+import type { MusicCandidate } from '@crossfadio/core/server/music-agent/schema.js';
 import type {
   SelectionPolicyCandidate,
   SelectionPolicyContext
-} from '../src/server/music-agent/selection-policy/types.js';
+} from '@crossfadio/core/server/music-agent/selection-policy/types.js';
 
 type CurrentDjV2ReplayDataset = ReturnType<typeof exportDjV2Replay>;
 export type DjV2ReplayDataset = Omit<CurrentDjV2ReplayDataset, 'schemaVersion'> & {

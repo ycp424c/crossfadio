@@ -3,8 +3,8 @@ import {
   buildCandidateDedupeKey,
   CandidatePool,
   validateFinalPicks
-} from '../../src/server/music-agent/candidates.js';
-import type { MusicCandidate } from '../../src/server/music-agent/schema.js';
+} from '@crossfadio/core/server/music-agent/candidates.js';
+import type { MusicCandidate } from '@crossfadio/core/server/music-agent/schema.js';
 
 function candidate(overrides: Partial<MusicCandidate> = {}): MusicCandidate {
   return {

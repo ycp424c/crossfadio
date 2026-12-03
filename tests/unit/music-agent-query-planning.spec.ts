@@ -4,8 +4,8 @@ import {
   autoFillSearchQueries,
   styleExpansionQueries,
   styleSeedQueryModifiers
-} from '../../src/server/music-agent/query-planning';
-import type { MusicAgentContextSummary, QueryPlan } from '../../src/server/music-agent/schema';
+} from '@crossfadio/core/server/music-agent/query-planning.js';
+import type { MusicAgentContextSummary, QueryPlan } from '@crossfadio/core/server/music-agent/schema.js';
 
 function context(overrides: Partial<MusicAgentContextSummary> = {}): MusicAgentContextSummary {
   return {

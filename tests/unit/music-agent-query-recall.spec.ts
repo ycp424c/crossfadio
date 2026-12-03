@@ -2,15 +2,15 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { CandidatePool } from '../../src/server/music-agent/candidates';
+import { CandidatePool } from '@crossfadio/core/server/music-agent/candidates.js';
 import {
   runRecallFromQueries,
   type QueryRecallState
-} from '../../src/server/music-agent/query-recall';
-import { queryFunnelSnapshot } from '../../src/server/music-agent/query-funnel';
-import { _resetLikedRecallCacheForTest } from '../../src/server/music-agent/liked-recall';
-import type { EntityRecallNcmClient } from '../../src/server/music-agent/entity-recall';
-import type { MusicAgentContextSummary, MusicCandidate, MusicCandidateScores } from '../../src/server/music-agent/schema';
+} from '@crossfadio/core/server/music-agent/query-recall.js';
+import { queryFunnelSnapshot } from '@crossfadio/core/server/music-agent/query-funnel.js';
+import { _resetLikedRecallCacheForTest } from '@crossfadio/core/server/music-agent/liked-recall.js';
+import type { EntityRecallNcmClient } from '@crossfadio/core/server/music-agent/entity-recall.js';
+import type { MusicAgentContextSummary, MusicCandidate, MusicCandidateScores } from '@crossfadio/core/server/music-agent/schema.js';
 
 const originalDataDir = process.env.CROSSFADIO_DATA_DIR;
 let dataDir: string;
@@ -19,13 +19,13 @@ beforeEach(async () => {
   _resetLikedRecallCacheForTest();
   dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'crossfadio-query-recall-'));
   process.env.CROSSFADIO_DATA_DIR = dataDir;
-  const { _resetDbForTest, initDb } = await import('../../src/server/store/db.js');
+  const { _resetDbForTest, initDb } = await import('@crossfadio/core/server/store/db.js');
   _resetDbForTest();
   initDb();
 });
 
 afterEach(async () => {
-  const { _resetDbForTest } = await import('../../src/server/store/db.js');
+  const { _resetDbForTest } = await import('@crossfadio/core/server/store/db.js');
   _resetDbForTest();
   fs.rmSync(dataDir, { recursive: true, force: true });
   if (originalDataDir === undefined) delete process.env.CROSSFADIO_DATA_DIR;
@@ -301,7 +301,7 @@ describe('MusicAgent query recall', () => {
   });
 
   it('returns alternative_query_required when autonomous retrieval history blocks every query', async () => {
-    const { appendRetrievalAttempts } = await import('../../src/server/store/retrieval-attempts.js');
+    const { appendRetrievalAttempts } = await import('@crossfadio/core/server/store/retrieval-attempts.js');
     appendRetrievalAttempts({
       userId: 'query-history-user',
       runId: 'previous-run',

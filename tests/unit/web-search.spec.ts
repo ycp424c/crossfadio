@@ -37,7 +37,7 @@ describe('web search artist discovery', () => {
       return jsonResponse({ query: { search: [] } });
     }));
 
-    const { searchArtistsForStyle } = await import('../../src/server/web-search.js');
+    const { searchArtistsForStyle } = await import('@crossfadio/core/server/web-search.js');
 
     const first = await searchArtistsForStyle('cantopop');
     const second = await searchArtistsForStyle('cantopop');
@@ -78,7 +78,7 @@ describe('web search artist discovery', () => {
       return jsonResponse({});
     }));
 
-    const { searchArtistsForStyle } = await import('../../src/server/web-search.js');
+    const { searchArtistsForStyle } = await import('@crossfadio/core/server/web-search.js');
 
     const first = await searchArtistsForStyle('cantopop');
     const second = await searchArtistsForStyle('cantopop');

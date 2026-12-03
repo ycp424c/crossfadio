@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { _resetDbForTest, initDb } from '../../src/server/store/db';
+import { _resetDbForTest, initDb } from '@crossfadio/core/server/store/db.js';
 import {
   claimNextSelectionNarration,
   completeSelectionNarration,
@@ -10,7 +10,7 @@ import {
   expireSelectionNarrations,
   failSelectionNarration,
   getSelectionNarration
-} from '../../src/server/store/selection-narration-outbox';
+} from '@crossfadio/core/server/store/selection-narration-outbox.js';
 
 let dataDir: string;
 

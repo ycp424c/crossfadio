@@ -13,12 +13,12 @@ beforeEach(async () => {
   process.env.CROSSFADIO_DATA_DIR = dataDir;
   delete process.env.CROSSFADIO_EMBEDDING_API_KEY;
 
-  const { initDb } = await import('../../src/server/store/db.js');
+  const { initDb } = await import('@crossfadio/core/server/store/db.js');
   initDb();
 });
 
 afterEach(async () => {
-  const { _resetDbForTest } = await import('../../src/server/store/db.js');
+  const { _resetDbForTest } = await import('@crossfadio/core/server/store/db.js');
   _resetDbForTest();
   fs.rmSync(dataDir, { recursive: true, force: true });
   if (originalDataDir === undefined) delete process.env.CROSSFADIO_DATA_DIR;
@@ -29,12 +29,12 @@ afterEach(async () => {
 
 describe('music entity indexer', () => {
   it('indexes liked NCM tracks into semantic entities and embeddings', async () => {
-    const { runMusicEntityIndex } = await import('../../src/server/music-agent/entity-indexer.js');
+    const { runMusicEntityIndex } = await import('@crossfadio/core/server/music-agent/entity-indexer.js');
     const {
       findSimilarMusicEntities,
       getMusicEntity
-    } = await import('../../src/server/store/music-entities.js');
-    const { getMusicEntityIndexState } = await import('../../src/server/store/music-entity-index-state.js');
+    } = await import('@crossfadio/core/server/store/music-entities.js');
+    const { getMusicEntityIndexState } = await import('@crossfadio/core/server/store/music-entity-index-state.js');
     const logger = createLogger();
     const embeddingClient = createEmbeddingClient([
       Float32Array.from([1, 0, 0]),
@@ -107,8 +107,8 @@ describe('music entity indexer', () => {
   });
 
   it('embeds entities in provider-bounded batches of at most 10', async () => {
-    const { runMusicEntityIndex } = await import('../../src/server/music-agent/entity-indexer.js');
-    const { findSimilarMusicEntities } = await import('../../src/server/store/music-entities.js');
+    const { runMusicEntityIndex } = await import('@crossfadio/core/server/music-agent/entity-indexer.js');
+    const { findSimilarMusicEntities } = await import('@crossfadio/core/server/store/music-entities.js');
     const ids = Array.from({ length: 25 }, (_, index) => String(1_000 + index));
     const embed = vi.fn(async (input: string | string[]) => {
       const inputs = Array.isArray(input) ? input : [input];
@@ -152,8 +152,8 @@ describe('music entity indexer', () => {
   });
 
   it('keeps successful batches and continues after one embedding batch fails', async () => {
-    const { runMusicEntityIndex } = await import('../../src/server/music-agent/entity-indexer.js');
-    const { findSimilarMusicEntities } = await import('../../src/server/store/music-entities.js');
+    const { runMusicEntityIndex } = await import('@crossfadio/core/server/music-agent/entity-indexer.js');
+    const { findSimilarMusicEntities } = await import('@crossfadio/core/server/store/music-entities.js');
     const ids = Array.from({ length: 45 }, (_, index) => String(2_000 + index));
     let batchNumber = 0;
     const embed = vi.fn(async (input: string | string[]) => {
@@ -202,8 +202,8 @@ describe('music entity indexer', () => {
   });
 
   it('marks missing and empty embedding vectors as a partial batch result', async () => {
-    const { runMusicEntityIndex } = await import('../../src/server/music-agent/entity-indexer.js');
-    const { findSimilarMusicEntities } = await import('../../src/server/store/music-entities.js');
+    const { runMusicEntityIndex } = await import('@crossfadio/core/server/music-agent/entity-indexer.js');
+    const { findSimilarMusicEntities } = await import('@crossfadio/core/server/store/music-entities.js');
     const ids = ['3001', '3002', '3003'];
 
     const result = await runMusicEntityIndex({
@@ -246,8 +246,8 @@ describe('music entity indexer', () => {
   });
 
   it('records source errors without throwing from the index run', async () => {
-    const { runMusicEntityIndex } = await import('../../src/server/music-agent/entity-indexer.js');
-    const { getMusicEntityIndexState } = await import('../../src/server/store/music-entity-index-state.js');
+    const { runMusicEntityIndex } = await import('@crossfadio/core/server/music-agent/entity-indexer.js');
+    const { getMusicEntityIndexState } = await import('@crossfadio/core/server/store/music-entity-index-state.js');
     const logger = createLogger();
 
     const result = await runMusicEntityIndex({
@@ -275,8 +275,8 @@ describe('music entity indexer', () => {
   });
 
   it('still writes entities and logs clearly when embedding is unavailable', async () => {
-    const { runMusicEntityIndex } = await import('../../src/server/music-agent/entity-indexer.js');
-    const { getMusicEntity } = await import('../../src/server/store/music-entities.js');
+    const { runMusicEntityIndex } = await import('@crossfadio/core/server/music-agent/entity-indexer.js');
+    const { getMusicEntity } = await import('@crossfadio/core/server/store/music-entities.js');
     const logger = createLogger();
 
     const result = await runMusicEntityIndex({
@@ -309,11 +309,11 @@ describe('music entity indexer', () => {
   });
 
   it('backfills the current played track immediately', async () => {
-    const { indexPlayedTrack } = await import('../../src/server/music-agent/entity-indexer.js');
+    const { indexPlayedTrack } = await import('@crossfadio/core/server/music-agent/entity-indexer.js');
     const {
       findSimilarMusicEntities,
       getMusicEntity
-    } = await import('../../src/server/store/music-entities.js');
+    } = await import('@crossfadio/core/server/store/music-entities.js');
     const logger = createLogger();
 
     const result = await indexPlayedTrack({
@@ -343,9 +343,9 @@ describe('music entity indexer', () => {
   });
 
   it('indexes recent Listening Episodes instead of the legacy plays table', async () => {
-    const { createListeningEpisode } = await import('../../src/server/store/listening-episodes.js');
-    const { runMusicEntityIndex } = await import('../../src/server/music-agent/entity-indexer.js');
-    const { getMusicEntity } = await import('../../src/server/store/music-entities.js');
+    const { createListeningEpisode } = await import('@crossfadio/core/server/store/listening-episodes.js');
+    const { runMusicEntityIndex } = await import('@crossfadio/core/server/music-agent/entity-indexer.js');
+    const { getMusicEntity } = await import('@crossfadio/core/server/store/music-entities.js');
     createListeningEpisode('user-listens', 'episode-1', {
       playerInstanceId: 'player-1',
       deckId: 'main',
@@ -371,8 +371,8 @@ describe('music entity indexer', () => {
   });
 
   it('clears previous embedding errors after embeddings succeed', async () => {
-    const { runMusicEntityIndex } = await import('../../src/server/music-agent/entity-indexer.js');
-    const { getMusicEntityIndexState } = await import('../../src/server/store/music-entity-index-state.js');
+    const { runMusicEntityIndex } = await import('@crossfadio/core/server/music-agent/entity-indexer.js');
+    const { getMusicEntityIndexState } = await import('@crossfadio/core/server/store/music-entity-index-state.js');
     const logger = createLogger();
     const ncmClient = {
       getLikedSongIds: vi.fn().mockResolvedValue(['401']),
@@ -414,12 +414,12 @@ describe('music entity indexer', () => {
     const {
       scheduleMusicEntityIndexIfDue,
       _resetMusicEntityIndexSchedulerForTest
-    } = await import('../../src/server/music-agent/entity-indexer.js');
+    } = await import('@crossfadio/core/server/music-agent/entity-indexer.js');
     const {
       getMusicEntityIndexState,
       recordMusicEntityIndexError,
       recordMusicEntityIndexSuccess
-    } = await import('../../src/server/store/music-entity-index-state.js');
+    } = await import('@crossfadio/core/server/store/music-entity-index-state.js');
     const ncmClient = {
       getLikedSongIds: vi.fn().mockResolvedValue([]),
       getSongDetails: vi.fn()
@@ -451,9 +451,9 @@ describe('music entity indexer', () => {
   });
 
   it('records source errors instead of success when persistence fails', async () => {
-    const { runMusicEntityIndex } = await import('../../src/server/music-agent/entity-indexer.js');
-    const { getDb } = await import('../../src/server/store/db.js');
-    const { getMusicEntityIndexState } = await import('../../src/server/store/music-entity-index-state.js');
+    const { runMusicEntityIndex } = await import('@crossfadio/core/server/music-agent/entity-indexer.js');
+    const { getDb } = await import('@crossfadio/core/server/store/db.js');
+    const { getMusicEntityIndexState } = await import('@crossfadio/core/server/store/music-entity-index-state.js');
     const logger = createLogger();
 
     getDb().exec(`

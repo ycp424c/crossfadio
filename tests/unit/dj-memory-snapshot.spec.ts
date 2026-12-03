@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createMusicAgentSelectionAdapter } from '../../src/server/dj-memory/music-agent-adapter';
-import { buildDjMemorySnapshot } from '../../src/server/dj-memory/snapshot';
-import { DJ_MEMORY_SELECTION_PRESSURE_LIMIT } from '../../src/server/dj-memory/schema';
-import { matchesExclusion, toSelectionPolicyCandidate } from '../../src/server/music-agent/selection-policy/types';
-import { projectDjMemoryForSegue, projectDjMemoryForChat } from '../../src/server/dj-memory/projections';
+import { createMusicAgentSelectionAdapter } from '@crossfadio/core/server/dj-memory/music-agent-adapter.js';
+import { buildDjMemorySnapshot } from '@crossfadio/core/server/dj-memory/snapshot.js';
+import { DJ_MEMORY_SELECTION_PRESSURE_LIMIT } from '@crossfadio/core/server/dj-memory/schema.js';
+import { matchesExclusion, toSelectionPolicyCandidate } from '@crossfadio/core/server/music-agent/selection-policy/types.js';
+import { projectDjMemoryForSegue, projectDjMemoryForChat } from '@crossfadio/core/server/dj-memory/projections.js';
 
 describe('DJ Memory Snapshot', () => {
   it.each([21, 40])('preserves all %i credited artists through reservoir and queue without bypassing exclusions', async (artistCount) => {

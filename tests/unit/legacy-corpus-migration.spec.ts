@@ -9,12 +9,12 @@ let dataDir: string;
 beforeEach(async () => {
   dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'crossfadio-corpus-migration-'));
   process.env.CROSSFADIO_DATA_DIR = dataDir;
-  const { initDb } = await import('../../src/server/store/db.js');
+  const { initDb } = await import('@crossfadio/core/server/store/db.js');
   initDb();
 });
 
 afterEach(async () => {
-  const { _resetDbForTest } = await import('../../src/server/store/db.js');
+  const { _resetDbForTest } = await import('@crossfadio/core/server/store/db.js');
   _resetDbForTest();
   fs.rmSync(dataDir, { recursive: true, force: true });
   if (originalDataDir === undefined) delete process.env.CROSSFADIO_DATA_DIR;
@@ -23,14 +23,14 @@ afterEach(async () => {
 
 describe('legacy corpus migration', () => {
   it('ignores untouched examples and imports only customized personal content once', async () => {
-    const { resolveUserDir } = await import('../../src/server/app-paths.js');
+    const { resolveUserDir } = await import('@crossfadio/core/server/app-paths.js');
     const { migrateLegacyUserCorpus } = await import(
-      '../../src/server/user-corpus/legacy-migration.js'
+      '@crossfadio/core/server/user-corpus/legacy-migration.js'
     );
-    const { getCurrentTasteProfile } = await import('../../src/server/store/taste-profiles.js');
-    const { getDb } = await import('../../src/server/store/db.js');
+    const { getCurrentTasteProfile } = await import('@crossfadio/core/server/store/taste-profiles.js');
+    const { getDb } = await import('@crossfadio/core/server/store/db.js');
     const { listDjConfigurationEntries } = await import(
-      '../../src/server/store/dj-configuration.js'
+      '@crossfadio/core/server/store/dj-configuration.js'
     );
     const userDir = resolveUserDir('user-a');
     fs.writeFileSync(
@@ -60,16 +60,16 @@ describe('legacy corpus migration', () => {
   });
 
   it('never overwrites SQLite configuration or taste that already became the source of truth', async () => {
-    const { resolveUserDir } = await import('../../src/server/app-paths.js');
+    const { resolveUserDir } = await import('@crossfadio/core/server/app-paths.js');
     const { migrateLegacyUserCorpus } = await import(
-      '../../src/server/user-corpus/legacy-migration.js'
+      '@crossfadio/core/server/user-corpus/legacy-migration.js'
     );
     const {
       listDjConfigurationEntries,
       upsertDjConfigurationEntry
-    } = await import('../../src/server/store/dj-configuration.js');
+    } = await import('@crossfadio/core/server/store/dj-configuration.js');
     const { getCurrentTasteProfile, saveTasteProfile } = await import(
-      '../../src/server/store/taste-profiles.js'
+      '@crossfadio/core/server/store/taste-profiles.js'
     );
     const userDir = resolveUserDir('operator-owned');
     fs.writeFileSync(path.join(userDir, 'taste.md'), '# Legacy taste\n\n- old file');
@@ -119,14 +119,14 @@ describe('legacy corpus migration', () => {
   });
 
   it('imports each legacy value only once even if the legacy file later changes', async () => {
-    const { resolveUserDir } = await import('../../src/server/app-paths.js');
+    const { resolveUserDir } = await import('@crossfadio/core/server/app-paths.js');
     const { migrateLegacyUserCorpus } = await import(
-      '../../src/server/user-corpus/legacy-migration.js'
+      '@crossfadio/core/server/user-corpus/legacy-migration.js'
     );
     const { listDjConfigurationEntries } = await import(
-      '../../src/server/store/dj-configuration.js'
+      '@crossfadio/core/server/store/dj-configuration.js'
     );
-    const { getCurrentTasteProfile } = await import('../../src/server/store/taste-profiles.js');
+    const { getCurrentTasteProfile } = await import('@crossfadio/core/server/store/taste-profiles.js');
     const userDir = resolveUserDir('one-time');
     fs.writeFileSync(path.join(userDir, 'taste.md'), '# First taste');
     fs.writeFileSync(path.join(userDir, 'routines.md'), '# First routine');

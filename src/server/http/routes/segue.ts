@@ -2,24 +2,24 @@ import { randomBytes } from 'node:crypto';
 import path from 'node:path';
 import type { Request, Response } from 'express';
 import { z } from 'zod';
-import { trackSchema } from '../../agent/schema.js';
+import { trackSchema } from '@crossfadio/core/server/agent/schema.js';
 import { resolveLlmConfig } from '../../llm/config.js';
-import { beginForegroundLlmWork } from '../../llm/foreground-activity.js';
-import type { NcmClient } from '../../ncm/client.js';
-import { TENCENT_TTS_MAX_INPUT_UNITS, TtsClient, type TtsConfig } from '../../tts/client.js';
-import { resolveTtsConfig } from '../../tts/config.js';
-import { getTtsCacheDir } from '../../tts/cache.js';
-import { estimateTtsDurationSec } from '../../tts/duration.js';
+import { beginForegroundLlmWork } from '@crossfadio/core/server/llm/foreground-activity.js';
+import type { NcmClient } from '@crossfadio/core/server/ncm/client.js';
+import { TENCENT_TTS_MAX_INPUT_UNITS, TtsClient, type TtsConfig } from '@crossfadio/core/server/tts/client.js';
+import { resolveTtsConfig } from '@crossfadio/core/server/tts/config.js';
+import { getTtsCacheDir } from '@crossfadio/core/server/tts/cache.js';
+import { estimateTtsDurationSec } from '@crossfadio/core/server/tts/duration.js';
 import {
   buildFallbackTemplateText,
   ensureFallbackTtsCached,
   synthesizeTtsWithFallback
-} from '../../tts/fallback.js';
+} from '@crossfadio/core/server/tts/fallback.js';
 import { getDjPickReason } from './djNext.js';
 import { broadcastToUser } from '../broadcast.js';
-import { getLogger } from '../../logger.js';
+import { getLogger } from '@crossfadio/core/server/logger.js';
 import { initSseRes, writeSseEvent, endSse } from '../sse.js';
-import { generateSegue } from '../../dj-agent/segue.js';
+import { generateSegue } from '@crossfadio/core/server/dj-agent/segue.js';
 import {
   acquireResourcePermit,
   ResourceLimitError,

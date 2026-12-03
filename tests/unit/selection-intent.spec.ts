@@ -5,20 +5,20 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   applySelectionIntent,
   parseSelectionIntent
-} from '../../src/server/music-agent/selection-intent';
-import { _resetDbForTest, initDb } from '../../src/server/store/db';
+} from '@crossfadio/core/server/music-agent/selection-intent.js';
+import { _resetDbForTest, initDb } from '@crossfadio/core/server/store/db.js';
 import {
   createExplicitExclusion,
   findMatchingExplicitExclusion,
   listActiveExplicitExclusions
-} from '../../src/server/store/explicit-exclusions';
-import { listEffectivePreferenceEvidence } from '../../src/server/store/preference-evidence';
+} from '@crossfadio/core/server/store/explicit-exclusions.js';
+import { listEffectivePreferenceEvidence } from '@crossfadio/core/server/store/preference-evidence.js';
 import {
   beginExplicitExclusionResolutionAttempt,
   completeExplicitExclusionResolution,
   createPendingExplicitTrackExclusion,
   getExplicitExclusionResolutionByExclusionId
-} from '../../src/server/store/explicit-exclusion-resolutions';
+} from '@crossfadio/core/server/store/explicit-exclusion-resolutions.js';
 
 describe('selection intent parsing', () => {
   it('keeps “不喜欢周杰伦” as soft Expressed Preference Evidence', () => {

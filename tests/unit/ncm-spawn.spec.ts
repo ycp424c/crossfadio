@@ -1,7 +1,7 @@
 import { EventEmitter } from 'node:events';
 import { describe, expect, it, vi } from 'vitest';
 
-import { NcmProcessManager, parseCommandArgs, resolveNcmLaunchConfig } from '../../src/server/ncm/spawn';
+import { NcmProcessManager, parseCommandArgs, resolveNcmLaunchConfig } from '@crossfadio/core/server/ncm/spawn.js';
 
 class FakeChildProcess extends EventEmitter {
   readonly stderr = new EventEmitter();

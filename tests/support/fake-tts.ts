@@ -1,4 +1,4 @@
-import type { TtsResult } from '../../src/server/tts/client';
+import type { TtsResult } from '@crossfadio/core/server/tts/client.js';
 
 type SynthesizeCall = { text: string };
 

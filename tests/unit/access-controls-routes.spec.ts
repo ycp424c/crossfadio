@@ -24,7 +24,7 @@ beforeEach(async () => {
   process.env.CROSSFADIO_TTS_BASE_URL = 'https://tts.example/v1';
   process.env.CROSSFADIO_TTS_API_KEY = 'sk-test-tts';
   process.env.CROSSFADIO_ADMIN_NCM_ID = ADMIN_NCM_ID;
-  const { initDb } = await import('../../src/server/store/db');
+  const { initDb } = await import('@crossfadio/core/server/store/db.js');
   initDb();
 });
 
@@ -52,7 +52,7 @@ function createJsonResponse() {
 describe('suspend user handler input validation', () => {
   it('rejects a non-numeric ncmId with 400', async () => {
     const { createSuspendUserHandler } = await import('../../src/server/http/routes/access-controls');
-    const { getUserAccessStatus } = await import('../../src/server/store/user-access-controls');
+    const { getUserAccessStatus } = await import('@crossfadio/core/server/store/user-access-controls.js');
     const handler = createSuspendUserHandler();
     const res = createJsonResponse();
 
@@ -66,7 +66,7 @@ describe('suspend user handler input validation', () => {
 
   it('rejects suspending the currently logged-in admin (self-suspension)', async () => {
     const { createSuspendUserHandler } = await import('../../src/server/http/routes/access-controls');
-    const { getUserAccessStatus } = await import('../../src/server/store/user-access-controls');
+    const { getUserAccessStatus } = await import('@crossfadio/core/server/store/user-access-controls.js');
     const handler = createSuspendUserHandler();
     const res = createJsonResponse();
 
@@ -81,7 +81,7 @@ describe('suspend user handler input validation', () => {
 
   it('allows suspending another user', async () => {
     const { createSuspendUserHandler } = await import('../../src/server/http/routes/access-controls');
-    const { getUserAccessStatus } = await import('../../src/server/store/user-access-controls');
+    const { getUserAccessStatus } = await import('@crossfadio/core/server/store/user-access-controls.js');
     const handler = createSuspendUserHandler();
     const res = createJsonResponse();
 
@@ -107,7 +107,7 @@ describe('reactivate user handler input validation', () => {
 
   it('accepts a numeric path ncmId', async () => {
     const { createReactivateUserHandler } = await import('../../src/server/http/routes/access-controls');
-    const { setUserAccessStatus, getUserAccessStatus } = await import('../../src/server/store/user-access-controls');
+    const { setUserAccessStatus, getUserAccessStatus } = await import('@crossfadio/core/server/store/user-access-controls.js');
     setUserAccessStatus('2002', 'suspended');
     const handler = createReactivateUserHandler();
     const res = createJsonResponse();
@@ -131,7 +131,7 @@ describe('access-controls through the real Express middleware chain', () => {
   let adminToken: string;
 
   async function upsertAuthedUser(ncmId: string, encryptedCookie: string): Promise<void> {
-    const { upsertUser } = await import('../../src/server/store/users');
+    const { upsertUser } = await import('@crossfadio/core/server/store/users.js');
     upsertUser({ ncmId, encryptedCookie, profileJson: null });
   }
 
@@ -145,7 +145,7 @@ describe('access-controls through the real Express middleware chain', () => {
   }
 
   beforeEach(async () => {
-    const { deriveKey, encrypt } = await import('../../src/server/crypto');
+    const { deriveKey, encrypt } = await import('@crossfadio/core/server/crypto.js');
     const cookie = encrypt('ncm-cookie-value', deriveKey(process.env.CROSSFADIO_JWT_SECRET!));
     await upsertAuthedUser(ADMIN_NCM_ID, cookie);
     await upsertAuthedUser('100002', cookie);
@@ -193,7 +193,7 @@ describe('access-controls through the real Express middleware chain', () => {
   }
 
   it('rejects self-suspension but keeps the admin able to reactivate users afterwards', async () => {
-    const { getUserAccessStatus } = await import('../../src/server/store/user-access-controls');
+    const { getUserAccessStatus } = await import('@crossfadio/core/server/store/user-access-controls.js');
 
     // Admin suspends another user through the real chain.
     const suspendOther = await request('POST', '/api/access/suspended', adminToken, { ncmId: '100002' });
@@ -212,7 +212,7 @@ describe('access-controls through the real Express middleware chain', () => {
   });
 
   it('keeps the suspension boundary intact: a suspended user stays blocked at the JWT boundary', async () => {
-    const { setUserAccessStatus } = await import('../../src/server/store/user-access-controls');
+    const { setUserAccessStatus } = await import('@crossfadio/core/server/store/user-access-controls.js');
     const user1Token = await mintJwt('100002');
 
     const before = await request('GET', '/api/protected-probe', user1Token);

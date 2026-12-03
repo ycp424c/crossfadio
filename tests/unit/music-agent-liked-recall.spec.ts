@@ -5,7 +5,7 @@ import {
   getCachedLikedProfile,
   getLikedRecallTracks,
   sampleLikedRecallIds
-} from '../../src/server/music-agent/liked-recall';
+} from '@crossfadio/core/server/music-agent/liked-recall.js';
 
 describe('MusicAgent liked recall', () => {
   beforeEach(() => {

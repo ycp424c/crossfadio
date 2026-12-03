@@ -1,8 +1,8 @@
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
 import { afterEach, describe, expect, it } from 'vitest';
 import { NcmAuthService } from '../../src/server/ncm/auth';
-import { NcmClient } from '../../src/server/ncm/client';
-import { NCM_QR_CODE } from '../../src/shared/schema';
+import { NcmClient } from '@crossfadio/core/server/ncm/client.js';
+import { NCM_QR_CODE } from '@crossfadio/core/shared/schema.js';
 
 const runRealSmoke = process.env.CROSSFADIO_REAL_NCM_SMOKE === '1';
 const proxy = process.env.CROSSFADIO_REAL_NCM_PROXY ?? 'http://127.0.0.1:7897';

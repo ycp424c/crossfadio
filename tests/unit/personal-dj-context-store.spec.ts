@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { initDb, _resetDbForTest } from '../../src/server/store/db';
+import { initDb, _resetDbForTest } from '@crossfadio/core/server/store/db.js';
 import {
   cleanupExpiredPersonalDjContexts,
   getCurrentPersonalDjContext,
@@ -10,14 +10,14 @@ import {
   listPersonalDjContexts,
   revokeCurrentPersonalDjContext,
   savePersonalDjContext
-} from '../../src/server/store/personal-dj-context';
+} from '@crossfadio/core/server/store/personal-dj-context.js';
 import {
   PERSONAL_DJ_CONTEXT_ACTIVE_TOKEN_LIMIT,
   createPersonalDjContextToken,
   listPersonalDjContextTokens,
   resolvePersonalDjContextToken,
   revokePersonalDjContextToken
-} from '../../src/server/store/personal-dj-context-tokens';
+} from '@crossfadio/core/server/store/personal-dj-context-tokens.js';
 
 const originalDataDir = process.env.CROSSFADIO_DATA_DIR;
 let dataDir: string;

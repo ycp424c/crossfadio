@@ -4,7 +4,7 @@ const mocks = vi.hoisted(() => ({
   searchArtistsForStyle: vi.fn()
 }));
 
-vi.mock('../../src/server/web-search.js', () => ({
+vi.mock('@crossfadio/core/server/web-search.js', () => ({
   searchArtistsForStyle: mocks.searchArtistsForStyle
 }));
 
@@ -23,7 +23,7 @@ describe('default web music discovery provider', () => {
       'Drive-By Truckers'
     ]);
 
-    const { createDefaultWebMusicDiscoveryProvider } = await import('../../src/server/music-agent/web-discovery.js');
+    const { createDefaultWebMusicDiscoveryProvider } = await import('@crossfadio/core/server/music-agent/web-discovery.js');
     const provider = createDefaultWebMusicDiscoveryProvider();
 
     const hints = await provider.discover({

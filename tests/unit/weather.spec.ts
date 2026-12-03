@@ -15,14 +15,14 @@ afterEach(() => {
 describe('fetchWeather', () => {
   it('returns null on network failure', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('network down')));
-    const { fetchWeather } = await import('../../src/server/weather');
+    const { fetchWeather } = await import('@crossfadio/core/server/weather.js');
     const result = await fetchWeather();
     expect(result).toBeNull();
   });
 
   it('returns null on non-ok response', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, json: async () => ({}) }));
-    const { fetchWeather } = await import('../../src/server/weather');
+    const { fetchWeather } = await import('@crossfadio/core/server/weather.js');
     const result = await fetchWeather();
     expect(result).toBeNull();
   });
@@ -33,13 +33,13 @@ describe('fetchWeather', () => {
       ok: true,
       json: async () => mockWeather
     }));
-    const { fetchWeather } = await import('../../src/server/weather');
+    const { fetchWeather } = await import('@crossfadio/core/server/weather.js');
     const result = await fetchWeather();
     expect(result).toMatchObject({ tempC: 20, desc: 'Sunny', location: 'auto' });
   });
 
   it('logs the stored location path used by weather fetches and location updates', () => {
-    const weatherSource = fs.readFileSync(path.join(root, 'src/server/weather.ts'), 'utf-8');
+    const weatherSource = fs.readFileSync(path.join(root, 'packages/core/src/server/weather.ts'), 'utf-8');
     const locationSource = fs.readFileSync(path.join(root, 'src/server/http/routes/location.ts'), 'utf-8');
 
     expect(weatherSource).toContain('Weather fetch using location');

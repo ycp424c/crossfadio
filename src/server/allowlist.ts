@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { resolveAppDataDir } from './app-paths.js';
-import { getLogger } from './logger.js';
+import { resolveAppDataDir } from '@crossfadio/core/server/app-paths.js';
+import { getLogger } from '@crossfadio/core/server/logger.js';
 
 let allowlist: Set<string> | null = null;
 

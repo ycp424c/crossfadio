@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { startLocalServer, type LocalServer } from '../../src/server/http/index';
-import { resetConfigForTest } from '../../src/server/config';
+import { resetConfigForTest } from '@crossfadio/core/server/config.js';
 import { qrCreateLimiter } from '../../src/server/http/middleware/ip-rate-limit';
 
 const originalEnv = { ...process.env };

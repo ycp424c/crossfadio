@@ -3,9 +3,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { _resetDbForTest, initDb } from '../../src/server/store/db';
-import { runDataMigrations, runMigrations } from '../../src/server/store/migrations';
-import { LISTENING_EPISODE_DAILY_LIMIT } from '../../src/shared/listening';
+import { _resetDbForTest, initDb } from '@crossfadio/core/server/store/db.js';
+import { runDataMigrations, runMigrations } from '@crossfadio/core/server/store/migrations.js';
+import { LISTENING_EPISODE_DAILY_LIMIT } from '@crossfadio/core/shared/listening.js';
 
 let db: Database.Database;
 
@@ -125,7 +125,7 @@ describe('DJ v2 additive migrations', () => {
       'narration_deadline_at'
     ]));
 
-    const source = fs.readFileSync(path.join(process.cwd(), 'src/server/store/migrations.ts'), 'utf8');
+    const source = fs.readFileSync(path.join(process.cwd(), 'packages/core/src/server/store/migrations.ts'), 'utf8');
     expect(source).not.toContain('DROP TABLE preference_extraction_batches');
     expect(source).not.toContain('DROP TABLE selection_journeys');
   });

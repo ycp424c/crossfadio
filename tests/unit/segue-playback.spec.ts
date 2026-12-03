@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getSegueAudioStartAtSec, shouldStartSegueAudio } from '../../src/renderer/audio/seguePlayback';
+import { getSegueAudioStartAtSec, shouldStartSegueAudio } from '@crossfadio/core/audio/seguePlayback.js';
 
 describe('segue audio playback timing', () => {
   it('starts long segue speech early enough to finish before track end', () => {

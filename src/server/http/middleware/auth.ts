@@ -1,7 +1,7 @@
 import { jwtVerify } from 'jose';
 import type { Request, Response, NextFunction } from 'express';
-import { getConfig } from '../../config.js';
-import { getLogger } from '../../logger.js';
+import { getConfig } from '@crossfadio/core/server/config.js';
+import { getLogger } from '@crossfadio/core/server/logger.js';
 
 export async function authMiddleware(req: Request, res: Response, next: NextFunction): Promise<void> {
   // EventSource 不支持自定义 header，query param 作为备选

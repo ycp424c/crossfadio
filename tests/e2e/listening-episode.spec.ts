@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import type { QueueTrackDto } from '../../src/shared/schema';
+import type { QueueTrackDto } from '@crossfadio/core/shared/schema.js';
 import { setAudioPosition, setupDjV2Page } from './dj-v2-fixture';
 
 const queue: QueueTrackDto[] = [

@@ -1,5 +1,5 @@
-import type { LlmClientLike } from '../../src/server/agent/compute';
-import type { LlmMessage, LlmResponse } from '../../src/server/llm/client';
+import type { LlmClientLike } from '@crossfadio/core/server/agent/compute.js';
+import type { LlmMessage, LlmResponse } from '@crossfadio/core/server/llm/client.js';
 
 type CallRecord = { messages: LlmMessage[] };
 

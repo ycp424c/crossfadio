@@ -9,7 +9,7 @@ import {
   createBrowserSegueVoiceGainController,
   createSegueVoiceGainController,
   type SegueAudioContextLike
-} from '../../src/renderer/audio/segueVoiceGain';
+} from '@crossfadio/core/audio/segueVoiceGain.js';
 
 type Failure = 'resume' | 'gain' | 'compressor' | 'parameter' | 'source' | 'source-connect' | 'source-connect-persistent' | 'source-connect-disconnect' | 'gain-connect' | 'compressor-connect' | 'disconnect' | 'close';
 

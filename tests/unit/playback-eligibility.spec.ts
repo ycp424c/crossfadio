@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { evaluatePlaybackEligibility } from '../../src/server/music-agent/playback-eligibility.js';
-import type { MusicCandidate } from '../../src/server/music-agent/schema.js';
+import { evaluatePlaybackEligibility } from '@crossfadio/core/server/music-agent/playback-eligibility.js';
+import type { MusicCandidate } from '@crossfadio/core/server/music-agent/schema.js';
 
 describe('playback eligibility', () => {
   it('rejects copyright=0 even when the candidate comes from liked music', () => {

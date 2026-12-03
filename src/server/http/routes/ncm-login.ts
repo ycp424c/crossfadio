@@ -1,12 +1,12 @@
 import type { RequestHandler, Request, Response } from 'express';
 import { z } from 'zod';
 import type { NcmAuthService } from '../../ncm/auth.js';
-import type { NcmClient } from '../../ncm/client.js';
-import { NcmApiError } from '../../ncm/client.js';
-import { NCM_ERROR_CODE, type NcmErrorCode } from '../../../shared/schema.js';
-import { getUserById, deleteUser } from '../../store/users.js';
-import { deriveKey, decrypt } from '../../crypto.js';
-import { getConfig } from '../../config.js';
+import type { NcmClient } from '@crossfadio/core/server/ncm/client.js';
+import { NcmApiError } from '@crossfadio/core/server/ncm/client.js';
+import { NCM_ERROR_CODE, type NcmErrorCode } from '@crossfadio/core/shared/schema.js';
+import { getUserById, deleteUser } from '@crossfadio/core/server/store/users.js';
+import { deriveKey, decrypt } from '@crossfadio/core/server/crypto.js';
+import { getConfig } from '@crossfadio/core/server/config.js';
 
 type AuthedRequest = Request & { userId: string; ncmClient: NcmClient };
 

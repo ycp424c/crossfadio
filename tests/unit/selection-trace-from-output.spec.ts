@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { selectionDecisionTraceSchema } from '../../src/shared/selection.js';
+import { selectionDecisionTraceSchema } from '@crossfadio/core/shared/selection.js';
 import {
   createEmptySelectionTrace,
   selectionTraceFromMusicAgentOutput
-} from '../../src/server/dj/selection-trace-from-output.js';
-import type { MusicAgentRunOutput } from '../../src/server/music-agent/schema.js';
+} from '@crossfadio/core/server/dj/selection-trace-from-output.js';
+import type { MusicAgentRunOutput } from '@crossfadio/core/server/music-agent/schema.js';
 
 describe('selection trace from MusicAgent output', () => {
   it('creates a valid empty current-version trace for the running journey', () => {

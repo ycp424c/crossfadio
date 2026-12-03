@@ -2,15 +2,15 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { initDb } from '../../src/server/store/db';
-import { setPref } from '../../src/server/store/prefs';
+import { initDb } from '@crossfadio/core/server/store/db.js';
+import { setPref } from '@crossfadio/core/server/store/prefs.js';
 import {
   DEFAULT_TTS_MODEL,
   DEFAULT_TTS_VOICE,
   resolveEffectiveVoiceForProvider,
   resolveTtsConfig,
   TENCENT_DEFAULT_VOICE_ID
-} from '../../src/server/tts/config';
+} from '@crossfadio/core/server/tts/config.js';
 
 const originalDataDir = process.env.CROSSFADIO_DATA_DIR;
 const originalTtsKey = process.env.CROSSFADIO_TTS_API_KEY;
@@ -37,7 +37,7 @@ beforeEach(async () => {
   delete process.env.CROSSFADIO_TTS_SECRET_KEY;
   delete process.env.CROSSFADIO_TTS_MODEL;
   delete process.env.CROSSFADIO_TTS_VOICE_DEFAULT;
-  const { resetConfigForTest } = await import('../../src/server/config');
+  const { resetConfigForTest } = await import('@crossfadio/core/server/config.js');
   resetConfigForTest();
   initDb();
 });
@@ -107,7 +107,7 @@ describe('resolveTtsConfig with openai-compatible provider', () => {
     process.env.CROSSFADIO_TTS_PROVIDER = 'openai-compatible';
     process.env.CROSSFADIO_TTS_MODEL = 'gpt-4o-mini-tts';
     process.env.CROSSFADIO_TTS_VOICE_DEFAULT = 'alloy';
-    const { resetConfigForTest } = await import('../../src/server/config');
+    const { resetConfigForTest } = await import('@crossfadio/core/server/config.js');
     resetConfigForTest();
     setPref('userT', 'tts.voice', '1001');
 
@@ -121,7 +121,7 @@ describe('resolveTtsConfig with openai-compatible provider', () => {
     process.env.CROSSFADIO_TTS_PROVIDER = 'openai-compatible';
     process.env.CROSSFADIO_TTS_MODEL = 'gpt-4o-mini-tts';
     process.env.CROSSFADIO_TTS_VOICE_DEFAULT = 'alloy';
-    const { resetConfigForTest } = await import('../../src/server/config');
+    const { resetConfigForTest } = await import('@crossfadio/core/server/config.js');
     resetConfigForTest();
     setPref('userT', 'tts.voice', 'nova');
 
@@ -132,7 +132,7 @@ describe('resolveTtsConfig with openai-compatible provider', () => {
     process.env.CROSSFADIO_TTS_PROVIDER = 'openai-compatible';
     process.env.CROSSFADIO_TTS_MODEL = 'gpt-4o-mini-tts';
     process.env.CROSSFADIO_TTS_VOICE_DEFAULT = 'alloy';
-    const { resetConfigForTest } = await import('../../src/server/config');
+    const { resetConfigForTest } = await import('@crossfadio/core/server/config.js');
     resetConfigForTest();
 
     expect(resolveTtsConfig('userT').model).toBe('gpt-4o-mini-tts');
@@ -144,7 +144,7 @@ describe('resolveTtsConfig with tencent-cloud provider', () => {
     process.env.CROSSFADIO_TTS_PROVIDER = 'tencent-cloud';
     process.env.CROSSFADIO_TTS_SECRET_ID = 'AKID-test';
     process.env.CROSSFADIO_TTS_SECRET_KEY = 'secret-key';
-    const { resetConfigForTest } = await import('../../src/server/config');
+    const { resetConfigForTest } = await import('@crossfadio/core/server/config.js');
     resetConfigForTest();
     setPref('userT', 'tts.voice', '1004');
 
@@ -166,6 +166,8 @@ describe('resolveEffectiveVoiceForProvider', () => {
   it('normalizes invalid voices to the default Tencent voice id for tencent-cloud', () => {
     expect(resolveEffectiveVoiceForProvider('Cherry', 'tencent-cloud', 'Cherry')).toBe(TENCENT_DEFAULT_VOICE_ID);
     expect(resolveEffectiveVoiceForProvider('1001', 'tencent-cloud', 'Cherry')).toBe('1001');
+    expect(resolveEffectiveVoiceForProvider('402000', 'tencent-cloud', '402000')).toBe('402000');
+    expect(resolveEffectiveVoiceForProvider('403010', 'tencent-cloud', '402000')).toBe('403010');
     expect(resolveEffectiveVoiceForProvider('1006', 'tencent-cloud', 'Cherry')).toBe(TENCENT_DEFAULT_VOICE_ID);
   });
 

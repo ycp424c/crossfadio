@@ -2,8 +2,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { initDb, _resetDbForTest } from '../../src/server/store/db';
-import { getDailyCreditsUsage } from '../../src/server/store/resource-usage';
+import { initDb, _resetDbForTest } from '@crossfadio/core/server/store/db.js';
+import { getDailyCreditsUsage } from '@crossfadio/core/server/store/resource-usage.js';
 import { loadAllowlist } from '../../src/server/allowlist';
 import {
   acquireResourcePermit,

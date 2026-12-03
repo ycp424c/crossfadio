@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
-import { CandidatePool } from '../../src/server/music-agent/candidates';
+import { CandidatePool } from '@crossfadio/core/server/music-agent/candidates.js';
 import {
   recallFromSemanticEntities,
   type MusicAgentEmbeddingClient
-} from '../../src/server/music-agent/semantic-recall';
-import type { EntityRecallNcmClient } from '../../src/server/music-agent/entity-recall';
-import type { MusicAgentContextSummary, QueryPlan } from '../../src/server/music-agent/schema';
+} from '@crossfadio/core/server/music-agent/semantic-recall.js';
+import type { EntityRecallNcmClient } from '@crossfadio/core/server/music-agent/entity-recall.js';
+import type { MusicAgentContextSummary, QueryPlan } from '@crossfadio/core/server/music-agent/schema.js';
 
 describe('MusicAgent semantic recall', () => {
   it('does not attempt semantic discovery when embedding runtime is unavailable', async () => {

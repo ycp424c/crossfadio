@@ -2,8 +2,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { MusicCandidate } from '../../src/server/music-agent/schema.js';
-import type { NcmLyric } from '../../src/shared/schema.js';
+import type { MusicCandidate } from '@crossfadio/core/server/music-agent/schema.js';
+import type { NcmLyric } from '@crossfadio/core/shared/schema.js';
 
 const originalDataDir = process.env.CROSSFADIO_DATA_DIR;
 let dataDir: string;
@@ -32,12 +32,12 @@ beforeEach(async () => {
   vi.resetModules();
   dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'crossfadio-shortlist-enrichment-'));
   process.env.CROSSFADIO_DATA_DIR = dataDir;
-  const { initDb } = await import('../../src/server/store/db.js');
+  const { initDb } = await import('@crossfadio/core/server/store/db.js');
   initDb();
 });
 
 afterEach(async () => {
-  const { _resetDbForTest } = await import('../../src/server/store/db.js');
+  const { _resetDbForTest } = await import('@crossfadio/core/server/store/db.js');
   _resetDbForTest();
   fs.rmSync(dataDir, { recursive: true, force: true });
   if (originalDataDir === undefined) delete process.env.CROSSFADIO_DATA_DIR;
@@ -66,7 +66,7 @@ describe('final shortlist enrichment', () => {
 
   it('uses an exact-version valid cached assessment without NCM calls', async () => {
     const { recordMusicTrackLyricRefresh, saveMusicTrackSemanticProfile } =
-      await import('../../src/server/store/music-track-analysis-cache.js');
+      await import('@crossfadio/core/server/store/music-track-analysis-cache.js');
     recordMusicTrackLyricRefresh({
       provider: 'ncm',
       trackId: 'track-0',
@@ -119,7 +119,7 @@ describe('final shortlist enrichment', () => {
     ['future-dated', '2026-07-11T12:00:00.000Z']
   ])('refreshes a %s positive profile instead of treating it as a cache hit', async (_label, refreshedAt) => {
     const { recordMusicTrackLyricRefresh, saveMusicTrackSemanticProfile } =
-      await import('../../src/server/store/music-track-analysis-cache.js');
+      await import('@crossfadio/core/server/store/music-track-analysis-cache.js');
     recordMusicTrackLyricRefresh({
       provider: 'ncm', trackId: 'track-0', lyricStatus: 'available', lyricHash: 'cached-hash',
       extractionSummary: {}, refreshedAt
@@ -151,7 +151,7 @@ describe('final shortlist enrichment', () => {
       const now = Date.parse('2026-07-10T12:00:00.000Z');
       const refreshedAt = new Date(now - ageMs).toISOString();
       const { recordMusicTrackLyricRefresh, saveMusicTrackSemanticProfile } =
-        await import('../../src/server/store/music-track-analysis-cache.js');
+        await import('@crossfadio/core/server/store/music-track-analysis-cache.js');
       recordMusicTrackLyricRefresh({
         provider: 'ncm', trackId: 'track-0', lyricStatus: 'missing', lyricHash: null,
         extractionSummary: {}, refreshedAt
@@ -200,7 +200,7 @@ describe('final shortlist enrichment', () => {
       wikiAttempted: 1,
       wikiSuccess: 1
     });
-    const { getMusicTrackAnalysisCache } = await import('../../src/server/store/music-track-analysis-cache.js');
+    const { getMusicTrackAnalysisCache } = await import('@crossfadio/core/server/store/music-track-analysis-cache.js');
     expect(getMusicTrackAnalysisCache('ncm', 'track-0')).toMatchObject({
       lyricStatus: 'available',
       extractionSummary: {
@@ -222,7 +222,7 @@ describe('final shortlist enrichment', () => {
 
     await enrich(candidates(1));
 
-    const { getMusicTrackAnalysisCache } = await import('../../src/server/store/music-track-analysis-cache.js');
+    const { getMusicTrackAnalysisCache } = await import('@crossfadio/core/server/store/music-track-analysis-cache.js');
     const summary = getMusicTrackAnalysisCache('ncm', 'track-0')?.extractionSummary;
     expect(summary).toMatchObject({ creditRoleCounts: { lyricists: 8 } });
     expect(summary).not.toHaveProperty('credits');
@@ -459,7 +459,7 @@ describe('final shortlist enrichment', () => {
   });
 
   it('keeps successful lyric evidence when the cache write fails', async () => {
-    const cacheStore = await import('../../src/server/store/music-track-analysis-cache.js');
+    const cacheStore = await import('@crossfadio/core/server/store/music-track-analysis-cache.js');
     vi.spyOn(cacheStore, 'recordMusicTrackLyricRefresh').mockImplementationOnce(() => {
       throw new Error('disk full');
     });
@@ -559,7 +559,7 @@ describe('final shortlist enrichment', () => {
 
   it('uses a fresh one-day missing lyric cache without refetching lyrics', async () => {
     const now = Date.parse('2026-07-10T12:00:00.000Z');
-    const { recordMusicTrackLyricRefresh } = await import('../../src/server/store/music-track-analysis-cache.js');
+    const { recordMusicTrackLyricRefresh } = await import('@crossfadio/core/server/store/music-track-analysis-cache.js');
     recordMusicTrackLyricRefresh({
       provider: 'ncm',
       trackId: 'track-0',
@@ -589,7 +589,7 @@ describe('final shortlist enrichment', () => {
 
   it('does not trust a future-dated missing lyric cache entry', async () => {
     const now = Date.parse('2026-07-10T12:00:00.000Z');
-    const { recordMusicTrackLyricRefresh } = await import('../../src/server/store/music-track-analysis-cache.js');
+    const { recordMusicTrackLyricRefresh } = await import('@crossfadio/core/server/store/music-track-analysis-cache.js');
     recordMusicTrackLyricRefresh({
       provider: 'ncm', trackId: 'track-0', lyricStatus: 'missing', lyricHash: null,
       extractionSummary: {}, refreshedAt: new Date(now + 60_000).toISOString()
@@ -625,7 +625,7 @@ describe('final shortlist enrichment', () => {
       sampledChars: 0,
       deadlineReached: false
     });
-    const { getMusicTrackAnalysisCaches } = await import('../../src/server/store/music-track-analysis-cache.js');
+    const { getMusicTrackAnalysisCaches } = await import('@crossfadio/core/server/store/music-track-analysis-cache.js');
     expect(getMusicTrackAnalysisCaches('ncm', ids(2)).size).toBe(0);
   });
 
@@ -649,9 +649,9 @@ describe('final shortlist enrichment', () => {
   it('persists only bounded abstract assessment evidence and never raw lyric samples', async () => {
     const item = candidate(0);
     const { recordMusicTrackLyricRefresh, getMusicTrackAnalysisCache } =
-      await import('../../src/server/store/music-track-analysis-cache.js');
+      await import('@crossfadio/core/server/store/music-track-analysis-cache.js');
     const { createFinalShortlistAssessmentPersister } =
-      await import('../../src/server/music-agent/final-shortlist-enrichment.js');
+      await import('@crossfadio/core/server/music-agent/final-shortlist-enrichment.js');
     recordMusicTrackLyricRefresh({
       provider: 'ncm', trackId: item.id, lyricStatus: 'available', lyricHash: 'hash-0',
       extractionSummary: { lineCount: 2 }, refreshedAt: '2026-07-10T10:00:00.000Z'
@@ -730,9 +730,9 @@ describe('final shortlist enrichment', () => {
   it('does not bind a stale assessment to lyrics that changed after prompt construction', async () => {
     const item = candidate(0);
     const { recordMusicTrackLyricRefresh, getMusicTrackAnalysisCache } =
-      await import('../../src/server/store/music-track-analysis-cache.js');
+      await import('@crossfadio/core/server/store/music-track-analysis-cache.js');
     const { createFinalShortlistAssessmentPersister } =
-      await import('../../src/server/music-agent/final-shortlist-enrichment.js');
+      await import('@crossfadio/core/server/music-agent/final-shortlist-enrichment.js');
     recordMusicTrackLyricRefresh({
       provider: 'ncm', trackId: item.id, lyricStatus: 'available', lyricHash: 'hash-a',
       extractionSummary: {}, refreshedAt: '2026-07-10T10:00:00.000Z'
@@ -777,9 +777,9 @@ describe('final shortlist enrichment', () => {
   it('persists a missing-lyrics assessment against the cache null hash', async () => {
     const item = candidate(0);
     const { recordMusicTrackLyricRefresh, getMusicTrackAnalysisCache } =
-      await import('../../src/server/store/music-track-analysis-cache.js');
+      await import('@crossfadio/core/server/store/music-track-analysis-cache.js');
     const { createFinalShortlistAssessmentPersister } =
-      await import('../../src/server/music-agent/final-shortlist-enrichment.js');
+      await import('@crossfadio/core/server/music-agent/final-shortlist-enrichment.js');
     recordMusicTrackLyricRefresh({
       provider: 'ncm', trackId: item.id, lyricStatus: 'missing', lyricHash: null,
       extractionSummary: {}, refreshedAt: '2026-07-10T10:00:00.000Z'
@@ -846,7 +846,7 @@ async function createEnricher(
   }> = {}
 ) {
   const { createFinalShortlistEnricher } =
-    await import('../../src/server/music-agent/final-shortlist-enrichment.js');
+    await import('@crossfadio/core/server/music-agent/final-shortlist-enrichment.js');
   return createFinalShortlistEnricher({
     ncmClient,
     mode: 'shadow',

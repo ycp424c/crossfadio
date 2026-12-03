@@ -1,6 +1,6 @@
 import type { Request, Response } from 'express';
 import { z } from 'zod';
-import { listRecentSelectionJourneys } from '../../store/selection-journeys.js';
+import { listRecentSelectionJourneys } from '@crossfadio/core/server/store/selection-journeys.js';
 
 type AuthedRequest = Request & { userId: string };
 

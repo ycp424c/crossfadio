@@ -5,7 +5,7 @@ import {
   actionSchema,
   segueOutputSchema,
   chatOutputSchema
-} from '../../src/server/agent/schema';
+} from '@crossfadio/core/server/agent/schema.js';
 
 const baseFragments = {
   mode: 'chat' as const,

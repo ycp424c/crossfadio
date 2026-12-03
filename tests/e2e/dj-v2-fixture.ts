@@ -1,8 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { Page, Route } from '@playwright/test';
-import type { QueueTrackDto } from '../../src/shared/schema';
-import type { SelectionJourneySnapshot } from '../../src/shared/selection';
+import type { QueueTrackDto } from '@crossfadio/core/shared/schema.js';
+import type { SelectionJourneySnapshot } from '@crossfadio/core/shared/selection.js';
 
 const PLAYER_QUEUE_STORAGE_KEY = 'crossfadio.player.queue.v2';
 const PLAYWRIGHT_USER_ID = 'playwright-dj-v2-user';

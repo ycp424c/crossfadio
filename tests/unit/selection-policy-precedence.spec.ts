@@ -1,20 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { buildMusicTrackDedupeKey } from '../../src/server/music-agent/dedupe.js';
-import { evaluateAdmission } from '../../src/server/music-agent/selection-policy/admission.js';
-import { evaluateFinal } from '../../src/server/music-agent/selection-policy/final.js';
-import { evaluateRanking } from '../../src/server/music-agent/selection-policy/ranking.js';
-import { evaluateRecall } from '../../src/server/music-agent/selection-policy/recall.js';
+import { buildMusicTrackDedupeKey } from '@crossfadio/core/server/music-agent/dedupe.js';
+import { evaluateAdmission } from '@crossfadio/core/server/music-agent/selection-policy/admission.js';
+import { evaluateFinal } from '@crossfadio/core/server/music-agent/selection-policy/final.js';
+import { evaluateRanking } from '@crossfadio/core/server/music-agent/selection-policy/ranking.js';
+import { evaluateRecall } from '@crossfadio/core/server/music-agent/selection-policy/recall.js';
 import {
   appendSelectionPolicyDecision,
   createSelectionPolicyTrace,
   latestSelectionPolicyDecision
-} from '../../src/server/music-agent/selection-policy/trace.js';
+} from '@crossfadio/core/server/music-agent/selection-policy/trace.js';
 import type {
   SelectionPolicyCandidate,
   SelectionPolicyContext,
   SelectionPressureContribution
-} from '../../src/server/music-agent/selection-policy/types.js';
-import type { MusicCandidate } from '../../src/server/music-agent/schema.js';
+} from '@crossfadio/core/server/music-agent/selection-policy/types.js';
+import type { MusicCandidate } from '@crossfadio/core/server/music-agent/schema.js';
 
 describe('phase-aware selection policy precedence', () => {
   it('keeps objective playback eligibility above a current explicit request', () => {

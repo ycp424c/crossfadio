@@ -5,7 +5,7 @@ import {
   isExactSongSearchQuery,
   prepareRecallQueryEligibility,
   SEMANTIC_ONLY_QUERY_PROBLEM
-} from '../../src/server/music-agent/recall-query-filtering';
+} from '@crossfadio/core/server/music-agent/recall-query-filtering.js';
 
 describe('MusicAgent recall query filtering', () => {
   it('keeps artist-bearing exact-track queries for phase-aware Policy evaluation', () => {

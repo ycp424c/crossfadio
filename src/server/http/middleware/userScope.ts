@@ -1,13 +1,13 @@
 import type { Request, Response, NextFunction } from 'express';
-import type { NcmClient as NcmClientType } from '../../ncm/client.js';
-import { NcmClient } from '../../ncm/client.js';
-import { getUserById } from '../../store/users.js';
-import { getUserAccessStatus } from '../../store/user-access-controls.js';
-import { deriveKey, decrypt } from '../../crypto.js';
-import { getConfig } from '../../config.js';
-import { getLogger } from '../../logger.js';
+import type { NcmClient as NcmClientType } from '@crossfadio/core/server/ncm/client.js';
+import { NcmClient } from '@crossfadio/core/server/ncm/client.js';
+import { getUserById } from '@crossfadio/core/server/store/users.js';
+import { getUserAccessStatus } from '@crossfadio/core/server/store/user-access-controls.js';
+import { deriveKey, decrypt } from '@crossfadio/core/server/crypto.js';
+import { getConfig } from '@crossfadio/core/server/config.js';
+import { getLogger } from '@crossfadio/core/server/logger.js';
 import { scheduleTasteAnalysisIfDue } from '../routes/taste-analysis.js';
-import { scheduleMusicEntityIndexIfDue } from '../../music-agent/entity-indexer.js';
+import { scheduleMusicEntityIndexIfDue } from '@crossfadio/core/server/music-agent/entity-indexer.js';
 import { resolveUserTier } from '../../resource-policy.js';
 
 export async function userScopeMiddleware(

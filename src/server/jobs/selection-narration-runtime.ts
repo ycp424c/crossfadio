@@ -1,23 +1,23 @@
-import type { SelectionJourneySseEvent } from '../../shared/selection.js';
-import { narrateSelectionJourney } from '../dj/selection-journey-narrator.js';
+import type { SelectionJourneySseEvent } from '@crossfadio/core/shared/selection.js';
+import { narrateSelectionJourney } from '@crossfadio/core/server/dj/selection-journey-narrator.js';
 import { broadcastToUser } from '../http/broadcast.js';
-import { LlmClient } from '../llm/client.js';
+import { LlmClient } from '@crossfadio/core/server/llm/client.js';
 import { resolveLlmConfig } from '../llm/config.js';
 import {
   isForegroundLlmBusy,
   registerForegroundLlmPreemptor
-} from '../llm/foreground-activity.js';
-import { getLogger } from '../logger.js';
-import { listDjConfigurationEntries } from '../store/dj-configuration.js';
-import { getSelectionDebugTrace } from '../store/selection-debug-traces.js';
-import type { SelectionJourneyRecord } from '../store/selection-journeys.js';
-import type { SelectionNarrationRecord } from '../store/selection-narration-outbox.js';
+} from '@crossfadio/core/server/llm/foreground-activity.js';
+import { getLogger } from '@crossfadio/core/server/logger.js';
+import { listDjConfigurationEntries } from '@crossfadio/core/server/store/dj-configuration.js';
+import { getSelectionDebugTrace } from '@crossfadio/core/server/store/selection-debug-traces.js';
+import type { SelectionJourneyRecord } from '@crossfadio/core/server/store/selection-journeys.js';
+import type { SelectionNarrationRecord } from '@crossfadio/core/server/store/selection-narration-outbox.js';
 import {
   createSelectionJourneyNarrationWorker,
   type SelectionJourneyNarrationWorker,
   type SelectionNarrationContext
-} from './selection-journey-narration-worker.js';
-import { safeOperationalError } from '../errors/safe-operational-error.js';
+} from '@crossfadio/core/server/jobs/selection-journey-narration-worker.js';
+import { safeOperationalError } from '@crossfadio/core/server/errors/safe-operational-error.js';
 
 type WorkerOptions = Parameters<typeof createSelectionJourneyNarrationWorker>[0];
 type WorkerLogger = {

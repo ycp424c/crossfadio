@@ -2,8 +2,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { initDb, _resetDbForTest } from '../../src/server/store/db';
-import { appendDjEvent, getRecentDjEvents, getRecentTrackSelectedEvent } from '../../src/server/store/dj-events';
+import { initDb, _resetDbForTest } from '@crossfadio/core/server/store/db.js';
+import { appendDjEvent, getRecentDjEvents, getRecentTrackSelectedEvent } from '@crossfadio/core/server/store/dj-events.js';
 
 const originalDataDir = process.env.CROSSFADIO_DATA_DIR;
 let dataDir: string;

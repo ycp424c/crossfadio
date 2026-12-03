@@ -3,9 +3,9 @@ import {
   buildLoopMessages,
   FINAL_PICK_RESPONSE_FORMAT,
   validateMusicAgentPromptJson
-} from './prompts.js';
-import { CandidatePool, validateFinalPicks } from './candidates.js';
-import { parseAutoFillBatchSize } from '../../shared/dj.js';
+} from '@crossfadio/core/server/music-agent/prompts.js';
+import { CandidatePool, validateFinalPicks } from '@crossfadio/core/server/music-agent/candidates.js';
+import { parseAutoFillBatchSize } from '@crossfadio/core/shared/dj.js';
 import {
   buildCandidateScoreTableRows,
   candidateTitleMotifKeys,
@@ -13,13 +13,13 @@ import {
   isHardFilteredCandidate,
   rankCandidates,
   rankOptionsFromContext
-} from './rank.js';
-import { evaluateAdmission } from './selection-policy/admission.js';
-import { evaluateRecall } from './selection-policy/recall.js';
-import { evaluateFinal } from './selection-policy/final.js';
-import { isRotationTrackSuppressed } from './selection-policy/rotation.js';
-import { selectDiverseBatch } from './selection-policy/batch.js';
-import type { SelectionDecisionRecorder } from './selection-policy/decision-trace.js';
+} from '@crossfadio/core/server/music-agent/rank.js';
+import { evaluateAdmission } from '@crossfadio/core/server/music-agent/selection-policy/admission.js';
+import { evaluateRecall } from '@crossfadio/core/server/music-agent/selection-policy/recall.js';
+import { evaluateFinal } from '@crossfadio/core/server/music-agent/selection-policy/final.js';
+import { isRotationTrackSuppressed } from '@crossfadio/core/server/music-agent/selection-policy/rotation.js';
+import { selectDiverseBatch } from '@crossfadio/core/server/music-agent/selection-policy/batch.js';
+import type { SelectionDecisionRecorder } from '@crossfadio/core/server/music-agent/selection-policy/decision-trace.js';
 import type { MusicAgentProgressStage } from './index.js';
 import {
   isCurrentExplicitRequest,
@@ -27,7 +27,7 @@ import {
   type SelectionPhaseDecision,
   type SelectionPolicyContext,
   type SelectionPressureContribution
-} from './selection-policy/types.js';
+} from '@crossfadio/core/server/music-agent/selection-policy/types.js';
 import {
   finalPickSchema,
   musicAgentFinalPickOutputSchema,
@@ -46,27 +46,27 @@ import {
   type MusicAgentToolName,
   type MusicCandidate,
   type QueryFunnelEntry
-} from './schema.js';
-import type { MusicAgentToolRegistry, ToolObservation } from './tools.js';
+} from '@crossfadio/core/server/music-agent/schema.js';
+import type { MusicAgentToolRegistry, ToolObservation } from '@crossfadio/core/server/music-agent/tools.js';
 import type {
   FinalShortlistEnricher,
   FinalShortlistEnrichmentResult,
   TrackAssessmentPersister
-} from './final-shortlist-enrichment.js';
+} from '@crossfadio/core/server/music-agent/final-shortlist-enrichment.js';
 import {
   evaluateCandidateQuality,
   evaluateTrackCompatibility,
   type CandidateQualityFacts,
   type CandidateQualityDecision,
   type TrackCompatibilityDecision
-} from './selection-eligibility.js';
+} from '@crossfadio/core/server/music-agent/selection-eligibility.js';
 import type {
   LyricsAwareDecisionSummary,
   LyricsAwareDiagnostics,
   LyricsSelectionMode,
   ShortlistPromptPacket,
   TrackAssessment
-} from './track-understanding.js';
+} from '@crossfadio/core/server/music-agent/track-understanding.js';
 
 export type RunMusicAgentLoopInput = {
   llmClient: MusicAgentLlmClient;

@@ -1,15 +1,15 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { startLocalServer, type LocalServer } from './http/index.js';
-import { initDb } from './store/db.js';
-import { getLogger } from './logger.js';
-import { loadConfig } from './config.js';
+import { initDb } from '@crossfadio/core/server/store/db.js';
+import { getLogger } from '@crossfadio/core/server/logger.js';
+import { loadConfig } from '@crossfadio/core/server/config.js';
 import { loadAllowlist } from './allowlist.js';
-import { NcmProcessManager } from './ncm/spawn.js';
-import { NcmClient } from './ncm/client.js';
+import { NcmProcessManager } from '@crossfadio/core/server/ncm/spawn.js';
+import { NcmClient } from '@crossfadio/core/server/ncm/client.js';
 import { NcmAuthService } from './ncm/auth.js';
 import { resolveStaticDir as resolveRuntimeStaticDir } from './runtime.js';
-import { startRetentionMaintenance } from './maintenance/retention.js';
+import { startRetentionMaintenance } from '@crossfadio/core/server/maintenance/retention.js';
 import {
   createSelectionNarrationRuntime,
   type SelectionNarrationRuntime

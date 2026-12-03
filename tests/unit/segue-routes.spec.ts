@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('../../src/server/weather', () => ({
+vi.mock('@crossfadio/core/server/weather.js', () => ({
   fetchWeather: async () => null
 }));
 
@@ -15,9 +15,9 @@ import {
   createSseSegueHandler
 } from '../../src/server/http/routes/segue';
 import * as llmConfigModule from '../../src/server/llm/config';
-import { getTtsCacheDir } from '../../src/server/tts/cache';
+import { getTtsCacheDir } from '@crossfadio/core/server/tts/cache.js';
 import { _addEventClientForTests, _resetEventClientsForTests } from '../../src/server/http/routes/sse-events';
-import { initDb, _resetDbForTest } from '../../src/server/store/db';
+import { initDb, _resetDbForTest } from '@crossfadio/core/server/store/db.js';
 import {
   acquireResourcePermit,
   _resetResourceGovernorForTest,
@@ -38,7 +38,7 @@ beforeEach(async () => {
   process.env.CROSSFADIO_LLM_MODEL = 'test-model';
   process.env.CROSSFADIO_TTS_BASE_URL = 'https://tts.example/v1';
   process.env.CROSSFADIO_TTS_API_KEY = 'sk-test-tts';
-  const { resetConfigForTest } = await import('../../src/server/config');
+  const { resetConfigForTest } = await import('@crossfadio/core/server/config.js');
   resetConfigForTest();
   initDb();
 });
@@ -565,7 +565,7 @@ describe('segue fallback TTS warm permit lifetime', () => {
     process.env.CROSSFADIO_TTS_PROVIDER = 'openai-compatible';
     process.env.CROSSFADIO_TTS_MODEL = 'tts-model';
     process.env.CROSSFADIO_TTS_VOICE_DEFAULT = 'alloy';
-    const { resetConfigForTest } = await import('../../src/server/config');
+    const { resetConfigForTest } = await import('@crossfadio/core/server/config.js');
     resetConfigForTest();
 
     vi.spyOn(llmConfigModule, 'resolveLlmConfig').mockReturnValue(realLlmConfig);

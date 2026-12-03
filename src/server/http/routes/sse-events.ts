@@ -1,10 +1,10 @@
 import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { initSseRes, writeSseEvent, writeSseComment } from '../sse.js';
-import { getLogger } from '../../logger.js';
-import type { NcmClient } from '../../ncm/client.js';
-import { getQueueStateSnapshot } from '../../store/queue.js';
-import { listRecentSelectionJourneys } from '../../store/selection-journeys.js';
+import { getLogger } from '@crossfadio/core/server/logger.js';
+import type { NcmClient } from '@crossfadio/core/server/ncm/client.js';
+import { getQueueStateSnapshot } from '@crossfadio/core/server/store/queue.js';
+import { listRecentSelectionJourneys } from '@crossfadio/core/server/store/selection-journeys.js';
 import { handleChatMessage, cancelActiveRecommend } from '../chat-sse-worker.js';
 import {
   acquireResourcePermit,

@@ -2,15 +2,15 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { SELECTION_ROTATION_HISTORY_PICK_LIMIT } from '../../src/shared/dj-memory';
-import { _resetDbForTest, getDb, initDb } from '../../src/server/store/db';
-import { appendDjEvent } from '../../src/server/store/dj-events';
-import { runDataMigrations } from '../../src/server/store/migrations';
+import { SELECTION_ROTATION_HISTORY_PICK_LIMIT } from '@crossfadio/core/shared/dj-memory.js';
+import { _resetDbForTest, getDb, initDb } from '@crossfadio/core/server/store/db.js';
+import { appendDjEvent } from '@crossfadio/core/server/store/dj-events.js';
+import { runDataMigrations } from '@crossfadio/core/server/store/migrations.js';
 import {
   getSelectionRotationSnapshot,
   recordSelectionRotationExposure,
   recordSelectionRotationRound
-} from '../../src/server/store/selection-rotation';
+} from '@crossfadio/core/server/store/selection-rotation.js';
 
 const originalDataDir = process.env.CROSSFADIO_DATA_DIR;
 let dataDir: string;

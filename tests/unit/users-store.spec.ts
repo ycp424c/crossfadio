@@ -11,7 +11,7 @@ beforeEach(async () => {
   dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'crossfadio-users-'));
   process.env.CROSSFADIO_DATA_DIR = dataDir;
   process.env.CROSSFADIO_JWT_SECRET = 'unit-test-secret-key-at-least-16-chars';
-  const { initDb } = await import('../../src/server/store/db');
+  const { initDb } = await import('@crossfadio/core/server/store/db.js');
   initDb();
 });
 
@@ -22,7 +22,7 @@ afterEach(() => {
 
 describe('users store', () => {
   it('upsertUser stores and retrieves a user', async () => {
-    const { upsertUser, getUserById } = await import('../../src/server/store/users');
+    const { upsertUser, getUserById } = await import('@crossfadio/core/server/store/users.js');
     upsertUser({ ncmId: 'u1', encryptedCookie: 'enc_cookie', profileJson: '{"name":"test"}' });
     const user = getUserById('u1');
     expect(user).not.toBeNull();
@@ -31,7 +31,7 @@ describe('users store', () => {
   });
 
   it('upsertUser updates cookie and last_seen_at on second call', async () => {
-    const { upsertUser, getUserById } = await import('../../src/server/store/users');
+    const { upsertUser, getUserById } = await import('@crossfadio/core/server/store/users.js');
     upsertUser({ ncmId: 'u2', encryptedCookie: 'old_cookie', profileJson: null });
     upsertUser({ ncmId: 'u2', encryptedCookie: 'new_cookie', profileJson: null });
     const user = getUserById('u2');
@@ -39,7 +39,7 @@ describe('users store', () => {
   });
 
   it('recordBlockedAttempt saves ncm_id and profile', async () => {
-    const { recordBlockedAttempt } = await import('../../src/server/store/users');
+    const { recordBlockedAttempt } = await import('@crossfadio/core/server/store/users.js');
     const Database = (await import('better-sqlite3')).default;
     recordBlockedAttempt({ ncmId: 'blocked1', profileJson: '{"name":"stranger"}' });
     const db = new Database(path.join(dataDir, 'state.db'));
@@ -49,7 +49,7 @@ describe('users store', () => {
   });
 
   it('getUserById returns null for unknown id', async () => {
-    const { getUserById } = await import('../../src/server/store/users');
+    const { getUserById } = await import('@crossfadio/core/server/store/users.js');
     expect(getUserById('nonexistent')).toBeNull();
   });
 });

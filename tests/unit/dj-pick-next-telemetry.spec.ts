@@ -2,8 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   createDjPickNextFallbackStatsTracker,
   createDjPickNextTelemetry
-} from '../../src/server/dj/pickNextTelemetry';
-import { setQueueState } from '../../src/server/store/queue';
+} from '@crossfadio/core/server/dj/pickNextTelemetry.js';
+import { setQueueState } from '@crossfadio/core/server/store/queue.js';
 
 describe('DJ pick-next telemetry', () => {
   beforeEach(() => {

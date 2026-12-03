@@ -2,14 +2,14 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import type { TtsConfig } from '../../src/server/tts/client';
+import type { TtsConfig } from '@crossfadio/core/server/tts/client.js';
 import {
   buildFallbackTemplateText,
   ensureFallbackTtsCached,
   getCachedFallbackTts,
   saveFallbackTtsToCache,
   synthesizeTtsWithFallback
-} from '../../src/server/tts/fallback';
+} from '@crossfadio/core/server/tts/fallback.js';
 
 const originalDataDir = process.env.CROSSFADIO_DATA_DIR;
 

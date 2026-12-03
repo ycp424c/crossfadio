@@ -6,17 +6,17 @@ import {
   listeningEpisodeCreateSchema,
   listeningEpisodeFinalizeSchema,
   listeningEpisodeKeepaliveCheckpointSchema
-} from '../../../shared/listening.js';
-import { indexPlayedTrack } from '../../music-agent/entity-indexer.js';
-import { getLogger } from '../../logger.js';
+} from '@crossfadio/core/shared/listening.js';
+import { indexPlayedTrack } from '@crossfadio/core/server/music-agent/entity-indexer.js';
+import { getLogger } from '@crossfadio/core/server/logger.js';
 import {
   checkpointListeningEpisode,
   createListeningEpisode,
   finalizeListeningEpisode
-} from '../../store/listening-episodes.js';
-import { deriveListeningSignals } from '../../listening/listening-signals.js';
-import { recordTemporaryQueueBans } from '../../store/temporary-bans.js';
-import { safeOperationalError } from '../../errors/safe-operational-error.js';
+} from '@crossfadio/core/server/store/listening-episodes.js';
+import { deriveListeningSignals } from '@crossfadio/core/server/listening/listening-signals.js';
+import { recordTemporaryQueueBans } from '@crossfadio/core/server/store/temporary-bans.js';
+import { safeOperationalError } from '@crossfadio/core/server/errors/safe-operational-error.js';
 
 type AuthedRequest = Request & { userId: string };
 

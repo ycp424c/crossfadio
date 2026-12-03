@@ -5,11 +5,11 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   evaluateFinalQueuePick,
   evaluateFinalQueuePickWithContext
-} from '../../src/server/music-agent/final-queue-policy';
-import { _resetDbForTest, initDb } from '../../src/server/store/db';
-import { createExplicitExclusion } from '../../src/server/store/explicit-exclusions';
-import { setQueueState } from '../../src/server/store/queue';
-import { recordSelectionRotationRound } from '../../src/server/store/selection-rotation';
+} from '@crossfadio/core/server/music-agent/final-queue-policy.js';
+import { _resetDbForTest, initDb } from '@crossfadio/core/server/store/db.js';
+import { createExplicitExclusion } from '@crossfadio/core/server/store/explicit-exclusions.js';
+import { setQueueState } from '@crossfadio/core/server/store/queue.js';
+import { recordSelectionRotationRound } from '@crossfadio/core/server/store/selection-rotation.js';
 
 const originalDataDir = process.env.CROSSFADIO_DATA_DIR;
 let dataDir: string;

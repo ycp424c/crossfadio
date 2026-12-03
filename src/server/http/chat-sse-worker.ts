@@ -1,37 +1,37 @@
 import { randomBytes } from 'node:crypto';
-import { computeStream } from '../agent/compute.js';
-import { buildSystemPrompt } from '../agent/modes.js';
-import type { ChatOutput, Fragments } from '../agent/schema.js';
+import { computeStream } from '@crossfadio/core/server/agent/compute.js';
+import { buildSystemPrompt } from '@crossfadio/core/server/agent/modes.js';
+import type { ChatOutput, Fragments } from '@crossfadio/core/server/agent/schema.js';
 import { resolveLlmConfig } from '../llm/config.js';
-import { beginForegroundLlmWork } from '../llm/foreground-activity.js';
-import type { NcmClient } from '../ncm/client.js';
-import { saveMessage } from '../store/messages.js';
-import { getPref, deletePref, setPref } from '../store/prefs.js';
-import { executeActions } from '../agent/actions.js';
+import { beginForegroundLlmWork } from '@crossfadio/core/server/llm/foreground-activity.js';
+import type { NcmClient } from '@crossfadio/core/server/ncm/client.js';
+import { saveMessage } from '@crossfadio/core/server/store/messages.js';
+import { getPref, deletePref, setPref } from '@crossfadio/core/server/store/prefs.js';
+import { executeActions } from '@crossfadio/core/server/agent/actions.js';
 import {
   getCurrentIndex,
   getQueue,
   getQueueStateRevision,
   prepareQueueState,
   type QueueTrack
-} from '../store/queue.js';
-import { getDb } from '../store/db.js';
-import { appendDjEvent, type DjEventRecord } from '../store/dj-events.js';
-import { recordSelectionRotationExposure } from '../store/selection-rotation.js';
+} from '@crossfadio/core/server/store/queue.js';
+import { getDb } from '@crossfadio/core/server/store/db.js';
+import { appendDjEvent, type DjEventRecord } from '@crossfadio/core/server/store/dj-events.js';
+import { recordSelectionRotationExposure } from '@crossfadio/core/server/store/selection-rotation.js';
 import { broadcastToUser } from './broadcast.js';
-import { getLogger } from '../logger.js';
+import { getLogger } from '@crossfadio/core/server/logger.js';
 import { buildTrackDedupeKey, isTrackDedupeKeyExcluded } from './routes/djNext.js';
 import { MusicAgent } from '../music-agent/index.js';
-import type { MusicAgentRunOutput } from '../music-agent/schema.js';
-import { buildDjMemorySnapshot } from '../dj-memory/snapshot.js';
+import type { MusicAgentRunOutput } from '@crossfadio/core/server/music-agent/schema.js';
+import { buildDjMemorySnapshot } from '@crossfadio/core/server/dj-memory/snapshot.js';
 import {
   projectDjMemoryForChat
-} from '../dj-memory/projections.js';
-import { createMusicAgentSelectionAdapter } from '../dj-memory/music-agent-adapter.js';
-import { applySelectionIntent } from '../music-agent/selection-intent.js';
-import { evaluateFinalQueuePick } from '../music-agent/final-queue-policy.js';
-import { enqueuePreferenceExtractionMessage } from '../music-agent/preference-extraction.js';
-import { safeOperationalError } from '../errors/safe-operational-error.js';
+} from '@crossfadio/core/server/dj-memory/projections.js';
+import { createMusicAgentSelectionAdapter } from '@crossfadio/core/server/dj-memory/music-agent-adapter.js';
+import { applySelectionIntent } from '@crossfadio/core/server/music-agent/selection-intent.js';
+import { evaluateFinalQueuePick } from '@crossfadio/core/server/music-agent/final-queue-policy.js';
+import { enqueuePreferenceExtractionMessage } from '@crossfadio/core/server/music-agent/preference-extraction.js';
+import { safeOperationalError } from '@crossfadio/core/server/errors/safe-operational-error.js';
 
 const ACTIVE_DIRECTIVE_TTL_MS = 24 * 60 * 60 * 1000;
 const CHAT_AGENT_TIMEOUT_MS = 60_000;

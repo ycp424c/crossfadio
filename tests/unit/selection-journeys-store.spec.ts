@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import type { SelectionJourneySnapshot } from '../../src/shared/selection';
+import type { SelectionJourneySnapshot } from '@crossfadio/core/shared/selection.js';
 
 const originalDataDir = process.env.CROSSFADIO_DATA_DIR;
 let dataDir: string;
@@ -10,12 +10,12 @@ let dataDir: string;
 beforeEach(async () => {
   dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'crossfadio-selection-journeys-'));
   process.env.CROSSFADIO_DATA_DIR = dataDir;
-  const { initDb } = await import('../../src/server/store/db.js');
+  const { initDb } = await import('@crossfadio/core/server/store/db.js');
   initDb();
 });
 
 afterEach(async () => {
-  const { _resetDbForTest } = await import('../../src/server/store/db.js');
+  const { _resetDbForTest } = await import('@crossfadio/core/server/store/db.js');
   _resetDbForTest();
   fs.rmSync(dataDir, { recursive: true, force: true });
   if (originalDataDir === undefined) delete process.env.CROSSFADIO_DATA_DIR;
@@ -42,7 +42,7 @@ function snapshot(revision: number, updatedAt: string): SelectionJourneySnapshot
 
 describe('Selection Journey store', () => {
   it('inserts and updates only newer revisions while duplicate delivery stays idempotent', async () => {
-    const { saveSelectionJourney } = await import('../../src/server/store/selection-journeys.js');
+    const { saveSelectionJourney } = await import('@crossfadio/core/server/store/selection-journeys.js');
 
     const first = saveSelectionJourney({
       userId: 'user-a',
@@ -73,7 +73,7 @@ describe('Selection Journey store', () => {
   });
 
   it('rejects conflicting content at the same revision', async () => {
-    const { saveSelectionJourney } = await import('../../src/server/store/selection-journeys.js');
+    const { saveSelectionJourney } = await import('@crossfadio/core/server/store/selection-journeys.js');
     saveSelectionJourney({
       userId: 'user-a',
       factsHash: 'facts-a',
@@ -89,7 +89,7 @@ describe('Selection Journey store', () => {
 
   it('lists 24-hour history by default and expires persistence after 30 days', async () => {
     const { cleanupSelectionJourneys, listRecentSelectionJourneys, saveSelectionJourney } = await import(
-      '../../src/server/store/selection-journeys.js'
+      '@crossfadio/core/server/store/selection-journeys.js'
     );
     saveSelectionJourney({
       userId: 'user-a',
@@ -108,7 +108,7 @@ describe('Selection Journey store', () => {
 
   it('orders and windows history by selection start while returning only the latest run version', async () => {
     const { listRecentSelectionJourneys, saveSelectionJourney } = await import(
-      '../../src/server/store/selection-journeys.js'
+      '@crossfadio/core/server/store/selection-journeys.js'
     );
     const save = (
       runId: string,
@@ -145,7 +145,7 @@ describe('Selection Journey store', () => {
 
   it('does not include a future-dated Journey in the recent history window', async () => {
     const { listRecentSelectionJourneys, saveSelectionJourney } = await import(
-      '../../src/server/store/selection-journeys.js'
+      '@crossfadio/core/server/store/selection-journeys.js'
     );
     saveSelectionJourney({
       userId: 'user-a',

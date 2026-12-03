@@ -1,18 +1,18 @@
-import { getOrGenerateDailyThemeWithin } from '../../daily-theme.js';
-import { fetchWeather } from '../../weather.js';
+import { getOrGenerateDailyThemeWithin } from '@crossfadio/core/server/daily-theme.js';
+import { fetchWeather } from '@crossfadio/core/server/weather.js';
 import type { Request, Response } from 'express';
 import { z } from 'zod';
-import type { NcmClient } from '../../ncm/client.js';
-import { getPref, setPref } from '../../store/prefs.js';
-import { getConfig } from '../../config.js';
-import { TtsClient } from '../../tts/client.js';
-import { resolveTtsConfig } from '../../tts/config.js';
-import { supportsThinkingControl } from '../../llm/client.js';
+import type { NcmClient } from '@crossfadio/core/server/ncm/client.js';
+import { getPref, setPref } from '@crossfadio/core/server/store/prefs.js';
+import { getConfig } from '@crossfadio/core/server/config.js';
+import { TtsClient } from '@crossfadio/core/server/tts/client.js';
+import { resolveTtsConfig } from '@crossfadio/core/server/tts/config.js';
+import { supportsThinkingControl } from '@crossfadio/core/server/llm/client.js';
 import { buildSegueAudioUrl } from './segue.js';
-import { DEFAULT_TTS_MODEL, DEFAULT_TTS_VOICE, TENCENT_TTS_VOICE_IDS, TTS_PREVIEW_TEXT, QWEN3_TTS_VOICES } from '../../../shared/tts.js';
-import { resolveEffectiveVoiceForProvider } from '../../tts/config.js';
-import type { TtsProvider } from '../../config.js';
-import { getTtsVoicePreference, setTtsVoicePreference } from '../../tts/preferences.js';
+import { DEFAULT_TTS_MODEL, DEFAULT_TTS_VOICE, TENCENT_TTS_VOICE_IDS, TTS_PREVIEW_TEXT, QWEN3_TTS_VOICES } from '@crossfadio/core/shared/tts.js';
+import { resolveEffectiveVoiceForProvider } from '@crossfadio/core/server/tts/config.js';
+import type { TtsProvider } from '@crossfadio/core/server/config.js';
+import { getTtsVoicePreference, setTtsVoicePreference } from '@crossfadio/core/server/tts/preferences.js';
 import {
   AUTO_FILL_BATCH_SIZE_MAX,
   AUTO_FILL_BATCH_SIZE_MIN,
@@ -20,9 +20,9 @@ import {
   DISCOVERY_MODE_VALUES,
   parseDiscoveryMode,
   parseAutoFillBatchSize
-} from '../../../shared/dj.js';
-import type { DiscoveryMode } from '../../../shared/dj.js';
-import { getCurrentTasteProfile } from '../../store/taste-profiles.js';
+} from '@crossfadio/core/shared/dj.js';
+import type { DiscoveryMode } from '@crossfadio/core/shared/dj.js';
+import { getCurrentTasteProfile } from '@crossfadio/core/server/store/taste-profiles.js';
 import { resolveUserTier, type UserTier } from '../../resource-policy.js';
 import {
   acquireResourcePermit,

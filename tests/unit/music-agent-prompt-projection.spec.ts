@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { projectPromptJson } from '../../src/server/music-agent/prompt-projection.js';
+import { projectPromptJson } from '@crossfadio/core/server/music-agent/prompt-projection.js';
 
 describe('music-agent prompt projection', () => {
   it('always returns complete parseable JSON within every positive budget', () => {

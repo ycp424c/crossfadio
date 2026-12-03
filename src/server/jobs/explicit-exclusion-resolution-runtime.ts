@@ -1,16 +1,16 @@
-import { getConfig } from '../config.js';
-import { decrypt, deriveKey } from '../crypto.js';
+import { getConfig } from '@crossfadio/core/server/config.js';
+import { decrypt, deriveKey } from '@crossfadio/core/server/crypto.js';
 import { broadcastToUser } from '../http/broadcast.js';
-import { getLogger } from '../logger.js';
-import { NcmClient } from '../ncm/client.js';
-import { resolveTrackIdentity } from '../ncm/resolver.js';
-import { getUserById } from '../store/users.js';
-import type { ExplicitExclusionResolutionRecord } from '../store/explicit-exclusion-resolutions.js';
+import { getLogger } from '@crossfadio/core/server/logger.js';
+import { NcmClient } from '@crossfadio/core/server/ncm/client.js';
+import { resolveTrackIdentity } from '@crossfadio/core/server/ncm/resolver.js';
+import { getUserById } from '@crossfadio/core/server/store/users.js';
+import type { ExplicitExclusionResolutionRecord } from '@crossfadio/core/server/store/explicit-exclusion-resolutions.js';
 import {
   createExplicitExclusionResolutionWorker,
   type ExplicitExclusionResolutionWorker
-} from './explicit-exclusion-resolution-worker.js';
-import { safeOperationalError } from '../errors/safe-operational-error.js';
+} from '@crossfadio/core/server/jobs/explicit-exclusion-resolution-worker.js';
+import { safeOperationalError } from '@crossfadio/core/server/errors/safe-operational-error.js';
 
 type WorkerOptions = Parameters<typeof createExplicitExclusionResolutionWorker>[0];
 type WorkerLogger = {

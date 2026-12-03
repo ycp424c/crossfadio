@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { calculatePlaybackMilestones, getPrefetchDecision } from '../../src/renderer/audio/prefetch';
+import { calculatePlaybackMilestones, getPrefetchDecision } from '@crossfadio/core/audio/prefetch.js';
 
 describe('calculatePlaybackMilestones', () => {
   it('calculates default d-24/d-10/d-8 milestones', () => {

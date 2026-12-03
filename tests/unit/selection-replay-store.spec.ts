@@ -2,16 +2,16 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import type { MusicCandidate } from '../../src/server/music-agent/schema';
+import type { MusicCandidate } from '@crossfadio/core/server/music-agent/schema.js';
 import {
   buildSelectionPolicyReplayCases,
   type SelectionPolicyReplayContext
-} from '../../src/server/music-agent/selection-policy/replay-case';
-import { _resetDbForTest, getDb, initDb } from '../../src/server/store/db';
+} from '@crossfadio/core/server/music-agent/selection-policy/replay-case.js';
+import { _resetDbForTest, getDb, initDb } from '@crossfadio/core/server/store/db.js';
 import {
   finalizeSelectionPolicyReplayCases,
   recordSelectionPolicyReplayCases
-} from '../../src/server/store/selection-replay';
+} from '@crossfadio/core/server/store/selection-replay.js';
 
 const originalDataDir = process.env.CROSSFADIO_DATA_DIR;
 let dataDir: string;

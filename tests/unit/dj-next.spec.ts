@@ -9,17 +9,17 @@ import {
   searchCandidates,
   serializeDjPickNextErrorForLog
 } from '../../src/server/http/routes/djNext';
-import { parseDiscoveryMode } from '../../src/shared/dj';
-import { initDb, _resetDbForTest, getDb } from '../../src/server/store/db';
+import { parseDiscoveryMode } from '@crossfadio/core/shared/dj.js';
+import { initDb, _resetDbForTest, getDb } from '@crossfadio/core/server/store/db.js';
 import { runDjPickNext, getAutoFillBatchSize } from '../../src/server/dj/pickNextRun';
-import { setPref } from '../../src/server/store/prefs';
+import { setPref } from '@crossfadio/core/server/store/prefs.js';
 import {
   acquireResourcePermit,
   _resetResourceGovernorForTest,
   ResourceLimitError
 } from '../../src/server/resource-governor';
 import { _resetResourcePolicyForTest } from '../../src/server/resource-policy';
-import { createDjPickNextRunner } from '../../src/server/dj/pickNextRunner';
+import { createDjPickNextRunner } from '@crossfadio/core/server/dj/pickNextRunner.js';
 import {
   _addEventClientForTests,
   _resetEventClientsForTests

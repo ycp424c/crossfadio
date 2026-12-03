@@ -9,12 +9,12 @@ let dataDir: string;
 beforeEach(async () => {
   dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'crossfadio-taste-profiles-'));
   process.env.CROSSFADIO_DATA_DIR = dataDir;
-  const { initDb } = await import('../../src/server/store/db.js');
+  const { initDb } = await import('@crossfadio/core/server/store/db.js');
   initDb();
 });
 
 afterEach(async () => {
-  const { _resetDbForTest } = await import('../../src/server/store/db.js');
+  const { _resetDbForTest } = await import('@crossfadio/core/server/store/db.js');
   _resetDbForTest();
   fs.rmSync(dataDir, { recursive: true, force: true });
   if (originalDataDir === undefined) delete process.env.CROSSFADIO_DATA_DIR;
@@ -24,7 +24,7 @@ afterEach(async () => {
 describe('Taste Profile store', () => {
   it('keeps immutable versions and returns the newest profile', async () => {
     const { getCurrentTasteProfile, saveTasteProfile } = await import(
-      '../../src/server/store/taste-profiles.js'
+      '@crossfadio/core/server/store/taste-profiles.js'
     );
     const first = saveTasteProfile({
       userId: 'user-a',

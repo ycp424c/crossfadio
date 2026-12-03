@@ -4,8 +4,8 @@ import {
   formatDjPickDoneStatus,
   shouldTriggerDjRefill
 } from '../../src/renderer/playerDjRefill';
-import { AUTO_FILL_LOW_WATER_MARK } from '../../src/shared/dj';
-import type { QueueTrackDto } from '../../src/shared/schema';
+import { AUTO_FILL_LOW_WATER_MARK } from '@crossfadio/core/shared/dj.js';
+import type { QueueTrackDto } from '@crossfadio/core/shared/schema.js';
 
 function track(id: string, name: string): QueueTrackDto {
   return {

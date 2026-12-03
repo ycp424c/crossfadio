@@ -25,13 +25,13 @@ const journeySnapshot = vi.hoisted(() => ({
   narration: { status: 'pending' as const }
 }));
 
-vi.mock('../../src/server/store/queue.js', async (importOriginal) => ({
-  ...await importOriginal<typeof import('../../src/server/store/queue.js')>(),
+vi.mock('@crossfadio/core/server/store/queue.js', async (importOriginal) => ({
+  ...await importOriginal<typeof import('@crossfadio/core/server/store/queue.js')>(),
   getQueueStateSnapshot: vi.fn(() => recoverySnapshot)
 }));
 
-vi.mock('../../src/server/store/selection-journeys.js', async (importOriginal) => ({
-  ...await importOriginal<typeof import('../../src/server/store/selection-journeys.js')>(),
+vi.mock('@crossfadio/core/server/store/selection-journeys.js', async (importOriginal) => ({
+  ...await importOriginal<typeof import('@crossfadio/core/server/store/selection-journeys.js')>(),
   listRecentSelectionJourneys: vi.fn(() => [{ snapshot: journeySnapshot }])
 }));
 

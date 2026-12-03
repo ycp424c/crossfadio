@@ -11,7 +11,7 @@ vi.mock('../../src/server/http/routes/taste-analysis.js', () => ({
   scheduleTasteAnalysisIfDue: scheduleTasteAnalysisIfDueMock
 }));
 
-vi.mock('../../src/server/music-agent/entity-indexer.js', () => ({
+vi.mock('@crossfadio/core/server/music-agent/entity-indexer.js', () => ({
   scheduleMusicEntityIndexIfDue: scheduleMusicEntityIndexIfDueMock
 }));
 
@@ -34,14 +34,14 @@ describe('userScopeMiddleware allowlist check', () => {
     process.env.CROSSFADIO_TTS_BASE_URL = 'http://localhost:8080/tts';
     process.env.CROSSFADIO_TTS_API_KEY = 'sk-test-tts';
     // Init DB
-    const { initDb } = await import('../../src/server/store/db');
+    const { initDb } = await import('@crossfadio/core/server/store/db.js');
     initDb();
     // Set up allowlist
     const { loadAllowlist } = await import('../../src/server/allowlist');
     fs.writeFileSync(path.join(dataDir, 'allowlist.json'), '["allowedUser"]');
     loadAllowlist();
     // Reset config
-    const { resetConfigForTest } = await import('../../src/server/config');
+    const { resetConfigForTest } = await import('@crossfadio/core/server/config.js');
     resetConfigForTest();
   });
 
@@ -70,9 +70,9 @@ describe('userScopeMiddleware allowlist check', () => {
       '../../src/server/http/middleware/userScope'
     );
     // User exists in DB but is NOT in the allowlist (ordinary standard user)
-    const { deriveKey, encrypt } = await import('../../src/server/crypto');
-    const { getConfig } = await import('../../src/server/config');
-    const { upsertUser } = await import('../../src/server/store/users');
+    const { deriveKey, encrypt } = await import('@crossfadio/core/server/crypto.js');
+    const { getConfig } = await import('@crossfadio/core/server/config.js');
+    const { upsertUser } = await import('@crossfadio/core/server/store/users.js');
     const encryptedCookie = encrypt('MUSIC_U=unit-test;', deriveKey(getConfig().jwtSecret));
     upsertUser({ ncmId: 'disallowedUser', encryptedCookie, profileJson: null });
 
@@ -86,9 +86,9 @@ describe('userScopeMiddleware allowlist check', () => {
   });
 
   it('does not schedule automatic taste analysis or entity indexing for standard users', async () => {
-    const { deriveKey, encrypt } = await import('../../src/server/crypto');
-    const { getConfig } = await import('../../src/server/config');
-    const { upsertUser } = await import('../../src/server/store/users');
+    const { deriveKey, encrypt } = await import('@crossfadio/core/server/crypto.js');
+    const { getConfig } = await import('@crossfadio/core/server/config.js');
+    const { upsertUser } = await import('@crossfadio/core/server/store/users.js');
     const { userScopeMiddleware } = await import(
       '../../src/server/http/middleware/userScope'
     );
@@ -131,10 +131,10 @@ describe('userScopeMiddleware allowlist check', () => {
   });
 
   it('rejects a persistently suspended user with 403 even when they hold a valid JWT', async () => {
-    const { deriveKey, encrypt } = await import('../../src/server/crypto');
-    const { getConfig } = await import('../../src/server/config');
-    const { upsertUser } = await import('../../src/server/store/users');
-    const { setUserAccessStatus } = await import('../../src/server/store/user-access-controls');
+    const { deriveKey, encrypt } = await import('@crossfadio/core/server/crypto.js');
+    const { getConfig } = await import('@crossfadio/core/server/config.js');
+    const { upsertUser } = await import('@crossfadio/core/server/store/users.js');
+    const { setUserAccessStatus } = await import('@crossfadio/core/server/store/user-access-controls.js');
     const { userScopeMiddleware } = await import(
       '../../src/server/http/middleware/userScope'
     );
@@ -154,9 +154,9 @@ describe('userScopeMiddleware allowlist check', () => {
   });
 
   it('schedules automatic taste analysis and entity indexing only for priority users', async () => {
-    const { deriveKey, encrypt } = await import('../../src/server/crypto');
-    const { getConfig } = await import('../../src/server/config');
-    const { upsertUser } = await import('../../src/server/store/users');
+    const { deriveKey, encrypt } = await import('@crossfadio/core/server/crypto.js');
+    const { getConfig } = await import('@crossfadio/core/server/config.js');
+    const { upsertUser } = await import('@crossfadio/core/server/store/users.js');
     const { userScopeMiddleware } = await import(
       '../../src/server/http/middleware/userScope'
     );

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { safeOperationalError } from '../../src/server/errors/safe-operational-error.js';
+import { safeOperationalError } from '@crossfadio/core/server/errors/safe-operational-error.js';
 
 describe('safe operational errors', () => {
   it('maps provider failures without retaining messages, bodies or causes', () => {

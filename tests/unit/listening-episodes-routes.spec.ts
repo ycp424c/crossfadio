@@ -3,11 +3,11 @@ import os from 'node:os';
 import path from 'node:path';
 import type { Request, Response } from 'express';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { LISTENING_EPISODE_DAILY_LIMIT } from '../../src/shared/listening';
+import { LISTENING_EPISODE_DAILY_LIMIT } from '@crossfadio/core/shared/listening.js';
 
 const indexPlayedTrackMock = vi.hoisted(() => vi.fn(async () => undefined));
 
-vi.mock('../../src/server/music-agent/entity-indexer.js', () => ({
+vi.mock('@crossfadio/core/server/music-agent/entity-indexer.js', () => ({
   indexPlayedTrack: indexPlayedTrackMock
 }));
 
@@ -20,12 +20,12 @@ beforeEach(async () => {
   dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'crossfadio-listening-routes-'));
   process.env.CROSSFADIO_DATA_DIR = dataDir;
 
-  const { initDb } = await import('../../src/server/store/db.js');
+  const { initDb } = await import('@crossfadio/core/server/store/db.js');
   initDb();
 });
 
 afterEach(async () => {
-  const { _resetDbForTest } = await import('../../src/server/store/db.js');
+  const { _resetDbForTest } = await import('@crossfadio/core/server/store/db.js');
   _resetDbForTest();
   fs.rmSync(dataDir, { recursive: true, force: true });
   if (originalDataDir === undefined) delete process.env.CROSSFADIO_DATA_DIR;
@@ -132,7 +132,7 @@ describe('Listening Episode HTTP protocol', () => {
       '../../src/server/http/routes/listening-episodes.js'
     );
     const { createListeningEpisode } = await import(
-      '../../src/server/store/listening-episodes.js'
+      '@crossfadio/core/server/store/listening-episodes.js'
     );
     const now = new Date();
     const body = {
@@ -384,7 +384,7 @@ describe('Listening Episode HTTP protocol', () => {
       createPatchListeningEpisodeHandler,
       createPutListeningEpisodeHandler
     } = await import('../../src/server/http/routes/listening-episodes.js');
-    const { getActiveTemporaryQueueBans } = await import('../../src/server/store/temporary-bans.js');
+    const { getActiveTemporaryQueueBans } = await import('@crossfadio/core/server/store/temporary-bans.js');
     const create = createPutListeningEpisodeHandler();
     const patch = createPatchListeningEpisodeHandler();
 
@@ -420,8 +420,8 @@ describe('Listening Episode HTTP protocol', () => {
     const {
       createListeningEpisode,
       finalizeListeningEpisode
-    } = await import('../../src/server/store/listening-episodes.js');
-    const { getActiveTemporaryQueueBans } = await import('../../src/server/store/temporary-bans.js');
+    } = await import('@crossfadio/core/server/store/listening-episodes.js');
+    const { getActiveTemporaryQueueBans } = await import('@crossfadio/core/server/store/temporary-bans.js');
     const createdAt = new Date(Date.now() - 5_000);
     createListeningEpisode('route-user', 'repair-early-skip', {
       playerInstanceId: 'player-a',

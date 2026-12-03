@@ -3,10 +3,10 @@
  * Tests the full path: Fragments → assembleMessages → LlmClient → parse → AgentOutput.
  */
 import { describe, expect, it } from 'vitest';
-import { computeSync, computeStream } from '../../src/server/agent/compute';
+import { computeSync, computeStream } from '@crossfadio/core/server/agent/compute.js';
 import { FakeLlmClient } from '../support/fake-llm';
 import { FakeTtsClient } from '../support/fake-tts';
-import type { Fragments } from '../../src/server/agent/schema';
+import type { Fragments } from '@crossfadio/core/server/agent/schema.js';
 
 const baseFragments: Fragments = {
   mode: 'chat',
@@ -139,7 +139,7 @@ describe('segue mode — streaming chain (computeStream + FakeLlmClient)', () =>
       trace: { triggeredBy: 'segue-hook', lastDecision: null }
     };
 
-    const events: import('../../src/server/agent/schema').AgentEvent[] = [];
+    const events: import('@crossfadio/core/server/agent/schema.js').AgentEvent[] = [];
     for await (const evt of computeStream(fragments, { llmClient: fake })) {
       events.push(evt);
     }
@@ -165,7 +165,7 @@ describe('segue mode — streaming chain (computeStream + FakeLlmClient)', () =>
       trace: { triggeredBy: 'segue-hook', lastDecision: null }
     };
 
-    const events: import('../../src/server/agent/schema').AgentEvent[] = [];
+    const events: import('@crossfadio/core/server/agent/schema.js').AgentEvent[] = [];
     for await (const evt of computeStream(fragments, { llmClient: fake })) {
       events.push(evt);
     }

@@ -7,7 +7,7 @@ import {
   persistQueueSnapshot,
   restorePersistedQueueSnapshot
 } from '../../src/renderer/playerQueueCache';
-import type { QueueTrackDto } from '../../src/shared/schema';
+import type { QueueTrackDto } from '@crossfadio/core/shared/schema.js';
 
 function makeTrack(id: number): QueueTrackDto {
   return {

@@ -2,11 +2,11 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { _resetDbForTest, initDb } from '../../src/server/store/db';
-import { setQueueState } from '../../src/server/store/queue';
+import { _resetDbForTest, initDb } from '@crossfadio/core/server/store/db.js';
+import { setQueueState } from '@crossfadio/core/server/store/queue.js';
 import { getDjPickReason, runDjPickNext } from '../../src/server/dj/pickNextRun';
 
-vi.mock('../../src/server/logger', () => ({
+vi.mock('@crossfadio/core/server/logger.js', () => ({
   getLogger: () => ({ info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() })
 }));
 

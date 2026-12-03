@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildPlaybackTimeline } from '../../src/renderer/audio/timeline';
+import { buildPlaybackTimeline } from '@crossfadio/core/audio/timeline.js';
 
 describe('buildPlaybackTimeline', () => {
   it('maps playback timing to ordered readonly timeline events', () => {

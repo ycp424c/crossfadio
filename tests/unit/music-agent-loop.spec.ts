@@ -1,16 +1,16 @@
 import { describe, expect, it, vi } from 'vitest';
-import { CandidatePool } from '../../src/server/music-agent/candidates.js';
+import { CandidatePool } from '@crossfadio/core/server/music-agent/candidates.js';
 import { runMusicAgentLoop } from '../../src/server/music-agent/loop.js';
-import { createSelectionDecisionRecorder } from '../../src/server/music-agent/selection-policy/decision-trace.js';
-import type { MusicAgentToolRegistry } from '../../src/server/music-agent/tools.js';
-import { musicAgentRunOutputSchema } from '../../src/server/music-agent/schema.js';
+import { createSelectionDecisionRecorder } from '@crossfadio/core/server/music-agent/selection-policy/decision-trace.js';
+import type { MusicAgentToolRegistry } from '@crossfadio/core/server/music-agent/tools.js';
+import { musicAgentRunOutputSchema } from '@crossfadio/core/server/music-agent/schema.js';
 import type {
   AgentBudget,
   MusicAgentRuntimeContext,
   MusicAgentLlmClient,
   MusicCandidate
-} from '../../src/server/music-agent/schema.js';
-import type { LlmCompleteOptions, LlmMessage, LlmResponse } from '../../src/server/llm/client.js';
+} from '@crossfadio/core/server/music-agent/schema.js';
+import type { LlmCompleteOptions, LlmMessage, LlmResponse } from '@crossfadio/core/server/llm/client.js';
 
 class LoopFakeLlmClient implements MusicAgentLlmClient {
   readonly calls: Array<{ messages: LlmMessage[]; opts?: LlmCompleteOptions }> = [];

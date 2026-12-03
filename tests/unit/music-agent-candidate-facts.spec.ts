@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { CandidatePool } from '../../src/server/music-agent/candidates';
-import type { MusicCandidate } from '../../src/server/music-agent/schema';
+import { CandidatePool } from '@crossfadio/core/server/music-agent/candidates.js';
+import type { MusicCandidate } from '@crossfadio/core/server/music-agent/schema.js';
 
 describe('MusicAgent candidate fact merge', () => {
   it('preserves copyright unavailability regardless of candidate merge order', () => {

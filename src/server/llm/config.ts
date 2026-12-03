@@ -1,7 +1,7 @@
-import { getConfig } from '../config.js';
-import { getPref } from '../store/prefs.js';
+import { getConfig } from '@crossfadio/core/server/config.js';
+import { getPref } from '@crossfadio/core/server/store/prefs.js';
 import { resolveUserTier } from '../resource-policy.js';
-import type { LlmConfig } from './client.js';
+import type { LlmConfig } from '@crossfadio/core/server/llm/client.js';
 
 export function resolveLlmConfig(userId?: string): LlmConfig {
   const config = getConfig();

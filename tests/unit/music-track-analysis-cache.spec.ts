@@ -39,12 +39,12 @@ beforeEach(async () => {
   dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'crossfadio-track-analysis-'));
   process.env.CROSSFADIO_DATA_DIR = dataDir;
 
-  const { initDb } = await import('../../src/server/store/db.js');
+  const { initDb } = await import('@crossfadio/core/server/store/db.js');
   initDb();
 });
 
 afterEach(async () => {
-  const { _resetDbForTest } = await import('../../src/server/store/db.js');
+  const { _resetDbForTest } = await import('@crossfadio/core/server/store/db.js');
   _resetDbForTest();
   fs.rmSync(dataDir, { recursive: true, force: true });
   if (originalDataDir === undefined) delete process.env.CROSSFADIO_DATA_DIR;
@@ -53,7 +53,7 @@ afterEach(async () => {
 
 describe('track understanding schemas', () => {
   it('accepts bounded strict assessments and rejects malformed semantic output', async () => {
-    const { trackAssessmentSchema } = await import('../../src/server/music-agent/track-understanding.js');
+    const { trackAssessmentSchema } = await import('@crossfadio/core/server/music-agent/track-understanding.js');
 
     expect(trackAssessmentSchema.safeParse(calmAssessment).success).toBe(true);
     expect(trackAssessmentSchema.safeParse({
@@ -74,7 +74,7 @@ describe('music track analysis cache', () => {
       getMusicTrackAnalysisCache,
       recordMusicTrackLyricRefresh,
       saveMusicTrackSemanticProfile
-    } = await import('../../src/server/store/music-track-analysis-cache.js');
+    } = await import('@crossfadio/core/server/store/music-track-analysis-cache.js');
 
     recordMusicTrackLyricRefresh({
       provider: 'ncm',
@@ -116,7 +116,7 @@ describe('music track analysis cache', () => {
     const {
       getMusicTrackAnalysisCaches,
       recordMusicTrackLyricRefresh
-    } = await import('../../src/server/store/music-track-analysis-cache.js');
+    } = await import('@crossfadio/core/server/store/music-track-analysis-cache.js');
 
     recordMusicTrackLyricRefresh({
       provider: 'ncm', trackId: '42', lyricStatus: 'available', lyricHash: 'ncm-hash',
@@ -142,7 +142,7 @@ describe('music track analysis cache', () => {
     const {
       getMusicTrackAnalysisCaches,
       recordMusicTrackLyricRefresh
-    } = await import('../../src/server/store/music-track-analysis-cache.js');
+    } = await import('@crossfadio/core/server/store/music-track-analysis-cache.js');
     recordMusicTrackLyricRefresh({
       provider: 'ncm', trackId: 'track-0', lyricStatus: 'available', lyricHash: 'hash-first',
       extractionSummary: {}, refreshedAt: '2026-07-10T10:00:00.000Z'
@@ -165,7 +165,7 @@ describe('music track analysis cache', () => {
       getMusicTrackAnalysisCache,
       recordMusicTrackLyricRefresh,
       saveMusicTrackSemanticProfile
-    } = await import('../../src/server/store/music-track-analysis-cache.js');
+    } = await import('@crossfadio/core/server/store/music-track-analysis-cache.js');
     saveMusicTrackSemanticProfile({
       provider: 'ncm', trackId: '42', analyzerVersion: 'lyrics-v1', lyricHash: 'hash-a',
       profile: calmProfile, confidence: calmConfidence,
@@ -192,7 +192,7 @@ describe('music track analysis cache', () => {
       getMusicTrackAnalysisCache,
       recordMusicTrackLyricRefresh,
       saveMusicTrackSemanticProfile
-    } = await import('../../src/server/store/music-track-analysis-cache.js');
+    } = await import('@crossfadio/core/server/store/music-track-analysis-cache.js');
     saveMusicTrackSemanticProfile({
       provider: 'ncm', trackId: '42', analyzerVersion: 'lyrics-v1', lyricHash: 'hash-a',
       profile: calmProfile, confidence: calmConfidence,
@@ -220,7 +220,7 @@ describe('music track analysis cache', () => {
       getMusicTrackAnalysisCache,
       recordMusicTrackLyricRefresh,
       saveMusicTrackSemanticProfile
-    } = await import('../../src/server/store/music-track-analysis-cache.js');
+    } = await import('@crossfadio/core/server/store/music-track-analysis-cache.js');
     saveMusicTrackSemanticProfile({
       provider: 'ncm', trackId: '42', analyzerVersion: 'lyrics-v1', lyricHash: 'hash-a',
       profile: calmProfile, confidence: calmConfidence,
@@ -248,7 +248,7 @@ describe('music track analysis cache', () => {
       getMusicTrackAnalysisCache,
       recordMusicTrackLyricRefresh,
       saveMusicTrackSemanticProfile
-    } = await import('../../src/server/store/music-track-analysis-cache.js');
+    } = await import('@crossfadio/core/server/store/music-track-analysis-cache.js');
     saveMusicTrackSemanticProfile({
       provider: 'ncm', trackId: '42', analyzerVersion: 'lyrics-v1', lyricHash: null,
       profile: calmProfile, confidence: calmConfidence,
@@ -276,7 +276,7 @@ describe('music track analysis cache', () => {
       getMusicTrackAnalysisCache,
       recordMusicTrackLyricRefresh,
       saveMusicTrackSemanticProfile
-    } = await import('../../src/server/store/music-track-analysis-cache.js');
+    } = await import('@crossfadio/core/server/store/music-track-analysis-cache.js');
     recordMusicTrackLyricRefresh({
       provider: 'ncm', trackId: '42', lyricStatus: 'available', lyricHash: 'hash-a',
       extractionSummary: { lineCount: 20 }, refreshedAt: '2026-07-10T10:00:00.000Z'
@@ -309,7 +309,7 @@ describe('music track analysis cache', () => {
     const {
       getMusicTrackAnalysisCache,
       recordMusicTrackLyricRefresh
-    } = await import('../../src/server/store/music-track-analysis-cache.js');
+    } = await import('@crossfadio/core/server/store/music-track-analysis-cache.js');
 
     recordMusicTrackLyricRefresh({
       provider: 'ncm', trackId: 'missing', lyricStatus: 'missing', lyricHash: null,
@@ -328,7 +328,7 @@ describe('music track analysis cache', () => {
       getMusicTrackAnalysisCache,
       recordMusicTrackLyricRefresh,
       saveMusicTrackSemanticProfile
-    } = await import('../../src/server/store/music-track-analysis-cache.js');
+    } = await import('@crossfadio/core/server/store/music-track-analysis-cache.js');
     recordMusicTrackLyricRefresh({
       provider: 'ncm', trackId: '42', lyricStatus: 'available', lyricHash: 'hash-a',
       extractionSummary: {}, refreshedAt: '2026-07-10T18:00:00+08:00'
@@ -350,7 +350,7 @@ describe('music track analysis cache', () => {
     const {
       recordMusicTrackLyricRefresh,
       saveMusicTrackSemanticProfile
-    } = await import('../../src/server/store/music-track-analysis-cache.js');
+    } = await import('@crossfadio/core/server/store/music-track-analysis-cache.js');
 
     expect(() => recordMusicTrackLyricRefresh({
       provider: 'ncm', trackId: 'bad-refresh', lyricStatus: 'missing', lyricHash: null,
@@ -365,11 +365,11 @@ describe('music track analysis cache', () => {
   });
 
   it('returns null semantic fields instead of throwing for invalid database JSON', async () => {
-    const { getDb } = await import('../../src/server/store/db.js');
+    const { getDb } = await import('@crossfadio/core/server/store/db.js');
     const {
       getMusicTrackAnalysisCache,
       recordMusicTrackLyricRefresh
-    } = await import('../../src/server/store/music-track-analysis-cache.js');
+    } = await import('@crossfadio/core/server/store/music-track-analysis-cache.js');
     recordMusicTrackLyricRefresh({
       provider: 'ncm', trackId: 'corrupt', lyricStatus: 'available', lyricHash: 'hash-a',
       extractionSummary: {}, refreshedAt: '2026-07-10T10:00:00.000Z'
@@ -397,7 +397,7 @@ describe('music track analysis cache', () => {
   });
 
   it('keeps the appended migration idempotent', async () => {
-    const { _resetDbForTest, getDb, initDb } = await import('../../src/server/store/db.js');
+    const { _resetDbForTest, getDb, initDb } = await import('@crossfadio/core/server/store/db.js');
     _resetDbForTest();
     initDb();
     _resetDbForTest();
@@ -411,7 +411,7 @@ describe('music track analysis cache', () => {
   });
 
   it('upgrades a schema-version 17 cache table without losing existing rows', async () => {
-    const { _resetDbForTest, getDb, initDb } = await import('../../src/server/store/db.js');
+    const { _resetDbForTest, getDb, initDb } = await import('@crossfadio/core/server/store/db.js');
     _resetDbForTest();
     fs.rmSync(dataDir, { recursive: true, force: true });
     fs.mkdirSync(dataDir, { recursive: true });

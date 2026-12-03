@@ -4,7 +4,7 @@ const mockLogger = vi.hoisted(() => ({
   warn: vi.fn()
 }));
 
-vi.mock('../../src/server/logger', () => ({
+vi.mock('@crossfadio/core/server/logger.js', () => ({
   getLogger: () => mockLogger
 }));
 
@@ -15,8 +15,8 @@ import {
   NcmClient,
   ensureNcmHttpsUrl,
   type NcmSongUrlQualityCache
-} from '../../src/server/ncm/client';
-import { NCM_ERROR_CODE } from '../../src/shared/schema';
+} from '@crossfadio/core/server/ncm/client.js';
+import { NCM_ERROR_CODE } from '@crossfadio/core/shared/schema.js';
 
 function mockFetch(handler: (url: URL, init?: RequestInit) => Promise<Response>): void {
   vi.stubGlobal('fetch', vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
@@ -358,10 +358,13 @@ describe('NcmClient DTO mapping', () => {
     });
   });
 
-  it('starts song URL quality probing at lossless', async () => {
-    const requestedLevels: string[] = [];
+  it('starts song URL quality probing at lossless with weapi crypto', async () => {
+    const requests: Array<{ level: string | null; crypto: string | null }> = [];
     mockFetch(async (url) => {
-      requestedLevels.push(url.searchParams.get('level') ?? '');
+      requests.push({
+        level: url.searchParams.get('level'),
+        crypto: url.searchParams.get('crypto')
+      });
       return new Response(
         JSON.stringify({
           data: [{ id: 42, url: 'https://music/42.flac', br: 999000, size: 12_000_000, type: 'flac' }]
@@ -373,7 +376,7 @@ describe('NcmClient DTO mapping', () => {
 
     await client.getSongUrl('42');
 
-    expect(requestedLevels[0]).toBe('lossless');
+    expect(requests[0]).toEqual({ level: 'lossless', crypto: 'weapi' });
   });
 
   it('only bypasses the embedded NCM response cache for every fresh song URL attempt', async () => {

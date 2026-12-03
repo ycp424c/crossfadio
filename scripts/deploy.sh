@@ -170,7 +170,7 @@ do_build() {
   echo "打包构建产物..."
   LC_ALL=C tar czf "$TARBALL" -C "$REPO_ROOT" \
     --exclude='*.map' \
-    out/ dist/
+    out/ dist/ packages/core/package.json packages/core/dist/
 
   local size
   size=$(du -h "$TARBALL" | cut -f1)
@@ -239,6 +239,10 @@ fi
 echo '[deploy] extracting...'
 tar xzf /tmp/deploy.tar.gz
 rm -f /tmp/deploy.tar.gz
+
+# 链接 workspace 核心包
+mkdir -p node_modules/@crossfadio
+ln -sfn ../../packages/core node_modules/@crossfadio/core
 
 # 清理不用的源文件（如果打包误带了）
 rm -rf src/ tests/ 2>/dev/null || true

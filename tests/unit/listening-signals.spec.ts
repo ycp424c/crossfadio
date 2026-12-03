@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { deriveListeningSignals } from '../../src/server/listening/listening-signals.js';
+import { deriveListeningSignals } from '@crossfadio/core/server/listening/listening-signals.js';
 
 describe('Listening Episode signals', () => {
   it('treats only a manual skip before the midpoint as Early Skip', () => {

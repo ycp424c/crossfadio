@@ -13,7 +13,7 @@ describe('adminMiddleware', () => {
     process.env.CROSSFADIO_LLM_MODEL = 'gpt-test';
     process.env.CROSSFADIO_TTS_BASE_URL = 'http://localhost:8080/tts';
     process.env.CROSSFADIO_TTS_API_KEY = 'sk-test-tts';
-    const { resetConfigForTest } = await import('../../src/server/config');
+    const { resetConfigForTest } = await import('@crossfadio/core/server/config.js');
     resetConfigForTest();
   });
 

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   getMediaErrorRetryDecision,
   shouldTreatMediaErrorAsEnded
-} from '../../src/renderer/audio/mediaError';
+} from '@crossfadio/core/audio/mediaError.js';
 
 describe('media error handling', () => {
   it('treats a media error near the end of a known-duration track as ended', () => {

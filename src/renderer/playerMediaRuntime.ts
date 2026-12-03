@@ -1,7 +1,7 @@
 import {
   getMediaErrorRetryDecision,
   shouldTreatMediaErrorAsEnded
-} from './audio/mediaError';
+} from '@renderer/audio/mediaError';
 
 export type PendingTrackMediaRetry = {
   trackId: string;

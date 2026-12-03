@@ -1,6 +1,6 @@
 import Database from 'better-sqlite3';
 import { describe, expect, it } from 'vitest';
-import { runDataMigrations, runMigrations } from '../../src/server/store/migrations.js';
+import { runDataMigrations, runMigrations } from '@crossfadio/core/server/store/migrations.js';
 
 describe('legacy play data migration', () => {
   it('imports only the last ninety days with conservative Exposure overrides', () => {

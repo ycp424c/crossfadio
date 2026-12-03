@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { selectDiverseBatch } from '../../src/server/music-agent/selection-policy/batch.js';
-import type { MusicCandidate } from '../../src/server/music-agent/schema.js';
+import { selectDiverseBatch } from '@crossfadio/core/server/music-agent/selection-policy/batch.js';
+import type { MusicCandidate } from '@crossfadio/core/server/music-agent/schema.js';
 
 describe('selection policy batch', () => {
   it('diversifies by primary artist without treating collaborators as the primary artist', () => {

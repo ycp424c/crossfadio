@@ -1,19 +1,19 @@
 import type { Request, Response } from 'express';
 import { z } from 'zod';
-import { appendDjEvent } from '../../store/dj-events.js';
-import { getDb } from '../../store/db.js';
+import { appendDjEvent } from '@crossfadio/core/server/store/dj-events.js';
+import { getDb } from '@crossfadio/core/server/store/db.js';
 import {
   getPersonalDjContextSnapshot,
   listPersonalDjContexts,
   personalDjContextPayloadSchema,
   revokeCurrentPersonalDjContext,
   savePersonalDjContext
-} from '../../store/personal-dj-context.js';
+} from '@crossfadio/core/server/store/personal-dj-context.js';
 import {
   createPersonalDjContextToken,
   listPersonalDjContextTokens,
   revokePersonalDjContextToken
-} from '../../store/personal-dj-context-tokens.js';
+} from '@crossfadio/core/server/store/personal-dj-context-tokens.js';
 import type { PersonalDjContextBridgeRequest } from '../middleware/personalDjContextBridgeAuth.js';
 
 const MAX_PERSONAL_DJ_CONTEXT_BYTES = 16 * 1024;

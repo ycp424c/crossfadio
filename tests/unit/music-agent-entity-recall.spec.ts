@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
-import { CandidatePool } from '../../src/server/music-agent/candidates';
+import { CandidatePool } from '@crossfadio/core/server/music-agent/candidates.js';
 import {
   recallFromEntity,
   type EntityRecallNcmClient
-} from '../../src/server/music-agent/entity-recall';
-import type { MusicAgentContextSummary } from '../../src/server/music-agent/schema';
+} from '@crossfadio/core/server/music-agent/entity-recall.js';
+import type { MusicAgentContextSummary } from '@crossfadio/core/server/music-agent/schema.js';
 
 describe('MusicAgent entity recall', () => {
   it('recalls explicit track entities without consuming search budget and keeps verified provenance', async () => {

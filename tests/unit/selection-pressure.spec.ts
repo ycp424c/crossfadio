@@ -4,13 +4,13 @@ import {
   EARLY_SKIP_ARTIST_SUPPRESSION_THRESHOLD,
   EARLY_SKIP_TRACK_SUPPRESSION_THRESHOLD,
   SELECTION_ROTATION_TRACK_HARD_ROUNDS
-} from '../../src/server/music-agent/selection-pressure.js';
-import { evaluateRecall } from '../../src/server/music-agent/selection-policy/recall.js';
+} from '@crossfadio/core/server/music-agent/selection-pressure.js';
+import { evaluateRecall } from '@crossfadio/core/server/music-agent/selection-policy/recall.js';
 import type {
   SelectionPolicyCandidate,
   SelectionPolicyContext
-} from '../../src/server/music-agent/selection-policy/types.js';
-import type { MusicCandidate } from '../../src/server/music-agent/schema.js';
+} from '@crossfadio/core/server/music-agent/selection-policy/types.js';
+import type { MusicCandidate } from '@crossfadio/core/server/music-agent/schema.js';
 
 const NOW = new Date('2026-07-17T12:00:00.000Z');
 

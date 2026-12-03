@@ -2,20 +2,20 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { executeActions } from '../../src/server/agent/actions';
-import { clearResolverCache } from '../../src/server/ncm/resolver';
-import { _resetDbForTest, getDb, initDb } from '../../src/server/store/db';
+import { executeActions } from '@crossfadio/core/server/agent/actions.js';
+import { clearResolverCache } from '@crossfadio/core/server/ncm/resolver.js';
+import { _resetDbForTest, getDb, initDb } from '@crossfadio/core/server/store/db.js';
 import {
   createExplicitExclusion,
   findMatchingExplicitExclusion,
   listActiveExplicitExclusions
-} from '../../src/server/store/explicit-exclusions';
-import { getQueue, setQueue } from '../../src/server/store/queue';
+} from '@crossfadio/core/server/store/explicit-exclusions.js';
+import { getQueue, setQueue } from '@crossfadio/core/server/store/queue.js';
 import {
   beginExplicitExclusionResolutionAttempt,
   completeExplicitExclusionResolution,
   getExplicitExclusionResolutionByExclusionId
-} from '../../src/server/store/explicit-exclusion-resolutions';
+} from '@crossfadio/core/server/store/explicit-exclusion-resolutions.js';
 
 let dataDir: string;
 const logger = { info: vi.fn(), warn: vi.fn() };

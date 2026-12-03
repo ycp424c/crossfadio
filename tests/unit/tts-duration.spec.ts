@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { estimateTtsDurationSec } from '../../src/server/tts/duration';
+import { estimateTtsDurationSec } from '@crossfadio/core/server/tts/duration.js';
 
 describe('estimateTtsDurationSec', () => {
   it('returns bounded minimum for empty text', () => {

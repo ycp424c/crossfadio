@@ -11,7 +11,7 @@ beforeEach(async () => {
   dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'crossfadio-music-entities-'));
   process.env.CROSSFADIO_DATA_DIR = dataDir;
 
-  const { initDb } = await import('../../src/server/store/db.js');
+  const { initDb } = await import('@crossfadio/core/server/store/db.js');
   initDb();
 });
 
@@ -26,7 +26,7 @@ describe('music entity store', () => {
     const {
       getMusicEntity,
       upsertMusicEntity
-    } = await import('../../src/server/store/music-entities.js');
+    } = await import('@crossfadio/core/server/store/music-entities.js');
 
     upsertMusicEntity({
       userId: 'user-entity',
@@ -69,7 +69,7 @@ describe('music entity store', () => {
       getMusicEntity,
       recordMusicEntityFeedback,
       upsertMusicEntity
-    } = await import('../../src/server/store/music-entities.js');
+    } = await import('@crossfadio/core/server/store/music-entities.js');
 
     upsertMusicEntity({
       userId: 'user-feedback',
@@ -102,7 +102,7 @@ describe('music entity store', () => {
       findSimilarMusicEntities,
       upsertMusicEntity,
       upsertMusicEntityEmbedding
-    } = await import('../../src/server/store/music-entities.js');
+    } = await import('@crossfadio/core/server/store/music-entities.js');
 
     upsertMusicEntity({
       userId: 'user-similar',

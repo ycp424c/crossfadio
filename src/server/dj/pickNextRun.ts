@@ -1,16 +1,16 @@
-import type { Track } from '../agent/schema.js';
+import type { Track } from '@crossfadio/core/server/agent/schema.js';
 import { resolveLlmConfig as resolveUserLlmConfig } from '../llm/config.js';
-import type { LlmConfig } from '../llm/client.js';
-import { beginForegroundLlmWork } from '../llm/foreground-activity.js';
-import type { NcmClient } from '../ncm/client.js';
-import { getLogger } from '../logger.js';
+import type { LlmConfig } from '@crossfadio/core/server/llm/client.js';
+import { beginForegroundLlmWork } from '@crossfadio/core/server/llm/foreground-activity.js';
+import type { NcmClient } from '@crossfadio/core/server/ncm/client.js';
+import { getLogger } from '@crossfadio/core/server/logger.js';
 import { broadcastToUser } from '../http/broadcast.js';
-import { getCurrentIndex, getQueue, getQueueRevision } from '../store/queue.js';
-import { getPref } from '../store/prefs.js';
+import { getCurrentIndex, getQueue, getQueueRevision } from '@crossfadio/core/server/store/queue.js';
+import { getPref } from '@crossfadio/core/server/store/prefs.js';
 import { MusicAgent } from '../music-agent/index.js';
-import { DJAgent } from '../dj-agent/index.js';
-import type { DJAgentPickNextResult } from '../dj-agent/ports.js';
-import { createDjPickNextTelemetry } from './pickNextTelemetry.js';
+import { DJAgent } from '@crossfadio/core/server/dj-agent/index.js';
+import type { DJAgentPickNextResult } from '@crossfadio/core/server/dj-agent/ports.js';
+import { createDjPickNextTelemetry } from '@crossfadio/core/server/dj/pickNextTelemetry.js';
 import {
   buildTrackDedupeKey,
   getMusicAgentCandidateSourceDiagnostics,
@@ -18,15 +18,15 @@ import {
   type DedupeState,
   type DjEventSink,
   type DjPickNextFallbackPath
-} from './musicAgentPickNextResult.js';
-import { parseAutoFillBatchSize, parseDiscoveryMode, type DiscoveryMode } from '../../shared/dj.js';
+} from '@crossfadio/core/server/dj/musicAgentPickNextResult.js';
+import { parseAutoFillBatchSize, parseDiscoveryMode, type DiscoveryMode } from '@crossfadio/core/shared/dj.js';
 import { resolveUserTier } from '../resource-policy.js';
-import { safeOperationalError } from '../errors/safe-operational-error.js';
-import { createPickReasonCache } from './pick-reason-cache.js';
+import { safeOperationalError } from '@crossfadio/core/server/errors/safe-operational-error.js';
+import { createPickReasonCache } from '@crossfadio/core/server/dj/pick-reason-cache.js';
 
 export { buildTrackDedupeKey, getMusicAgentCandidateSourceDiagnostics, isTrackDedupeKeyExcluded };
-export type { DiscoveryMode } from '../../shared/dj.js';
-export type { DjPickNextFallbackPath } from './musicAgentPickNextResult.js';
+export type { DiscoveryMode } from '@crossfadio/core/shared/dj.js';
+export type { DjPickNextFallbackPath } from '@crossfadio/core/server/dj/musicAgentPickNextResult.js';
 
 const JOB_TIMEOUT_MS = 180_000;
 const LARGE_BATCH_JOB_TIMEOUT_MS = 210_000;

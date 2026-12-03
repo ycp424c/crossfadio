@@ -3,7 +3,7 @@ import {
   consumePlayerPickNextStream,
   createPlayerAccountScope
 } from '../../src/renderer/playerDjPickNextStream';
-import type { QueueTrackDto } from '../../src/shared/schema';
+import type { QueueTrackDto } from '@crossfadio/core/shared/schema.js';
 
 describe('player DJ pick-next stream consumer', () => {
   it('invalidates captured stream ownership when the player account changes', () => {

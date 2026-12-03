@@ -11,12 +11,12 @@ beforeEach(async () => {
   vi.resetModules();
   dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'crossfadio-retrieval-history-'));
   process.env.CROSSFADIO_DATA_DIR = dataDir;
-  const { initDb } = await import('../../src/server/store/db.js');
+  const { initDb } = await import('@crossfadio/core/server/store/db.js');
   initDb();
 });
 
 afterEach(async () => {
-  const { _resetDbForTest } = await import('../../src/server/store/db.js');
+  const { _resetDbForTest } = await import('@crossfadio/core/server/store/db.js');
   _resetDbForTest();
   fs.rmSync(dataDir, { recursive: true, force: true });
   if (originalDataDir === undefined) delete process.env.CROSSFADIO_DATA_DIR;
@@ -28,7 +28,7 @@ describe('Retrieval History', () => {
     const {
       appendRetrievalAttempts,
       listRecentRetrievalAttempts,
-    } = await import('../../src/server/store/retrieval-attempts.js');
+    } = await import('@crossfadio/core/server/store/retrieval-attempts.js');
 
     expect(appendRetrievalAttempts({
       userId: 'user-1',
@@ -68,7 +68,7 @@ describe('Retrieval History', () => {
     const {
       appendRetrievalAttempts,
       deleteExpiredRetrievalAttempts,
-    } = await import('../../src/server/store/retrieval-attempts.js');
+    } = await import('@crossfadio/core/server/store/retrieval-attempts.js');
     const entry = {
       query: 'ambient',
       normalizedQuery: 'ambient',
@@ -97,8 +97,8 @@ describe('Retrieval History', () => {
   });
 
   it('自主查询在 30 分钟内重复时要求替代 query', async () => {
-    const { appendRetrievalAttempts } = await import('../../src/server/store/retrieval-attempts.js');
-    const { prepareRetrievalQueries } = await import('../../src/server/music-agent/retrieval-history.js');
+    const { appendRetrievalAttempts } = await import('@crossfadio/core/server/store/retrieval-attempts.js');
+    const { prepareRetrievalQueries } = await import('@crossfadio/core/server/music-agent/retrieval-history.js');
     appendRetrievalAttempts({
       userId: 'user-1',
       runId: 'previous-run',
@@ -130,8 +130,8 @@ describe('Retrieval History', () => {
   });
 
   it('30 分钟到 24 小时的自主重复 query 只软降序', async () => {
-    const { appendRetrievalAttempts } = await import('../../src/server/store/retrieval-attempts.js');
-    const { prepareRetrievalQueries } = await import('../../src/server/music-agent/retrieval-history.js');
+    const { appendRetrievalAttempts } = await import('@crossfadio/core/server/store/retrieval-attempts.js');
+    const { prepareRetrievalQueries } = await import('@crossfadio/core/server/music-agent/retrieval-history.js');
     appendRetrievalAttempts({
       userId: 'user-1',
       runId: 'previous-run',
@@ -170,8 +170,8 @@ describe('Retrieval History', () => {
   });
 
   it('24 小时内连续两次低收益后冷却 6 小时', async () => {
-    const { appendRetrievalAttempts } = await import('../../src/server/store/retrieval-attempts.js');
-    const { prepareRetrievalQueries } = await import('../../src/server/music-agent/retrieval-history.js');
+    const { appendRetrievalAttempts } = await import('@crossfadio/core/server/store/retrieval-attempts.js');
+    const { prepareRetrievalQueries } = await import('@crossfadio/core/server/music-agent/retrieval-history.js');
     const entry = {
       query: '低收益 query',
       normalizedQuery: '低收益 query',
@@ -211,8 +211,8 @@ describe('Retrieval History', () => {
   });
 
   it('最终 selected success 清除之前的低收益 streak', async () => {
-    const { appendRetrievalAttempts } = await import('../../src/server/store/retrieval-attempts.js');
-    const { prepareRetrievalQueries } = await import('../../src/server/music-agent/retrieval-history.js');
+    const { appendRetrievalAttempts } = await import('@crossfadio/core/server/store/retrieval-attempts.js');
+    const { prepareRetrievalQueries } = await import('@crossfadio/core/server/music-agent/retrieval-history.js');
     const baseEntry = {
       query: '恢复 query',
       normalizedQuery: '恢复 query',
@@ -257,8 +257,8 @@ describe('Retrieval History', () => {
   });
 
   it('Explicit Request 绕过历史但仍做同 run 去重', async () => {
-    const { appendRetrievalAttempts } = await import('../../src/server/store/retrieval-attempts.js');
-    const { prepareRetrievalQueries } = await import('../../src/server/music-agent/retrieval-history.js');
+    const { appendRetrievalAttempts } = await import('@crossfadio/core/server/store/retrieval-attempts.js');
+    const { prepareRetrievalQueries } = await import('@crossfadio/core/server/music-agent/retrieval-history.js');
     const entry = {
       query: '明确点播',
       normalizedQuery: '明确点播',
@@ -296,8 +296,8 @@ describe('Retrieval History', () => {
   });
 
   it('Explicit Request 的低收益不会污染自主检索冷却 streak', async () => {
-    const { appendRetrievalAttempts } = await import('../../src/server/store/retrieval-attempts.js');
-    const { prepareRetrievalQueries } = await import('../../src/server/music-agent/retrieval-history.js');
+    const { appendRetrievalAttempts } = await import('@crossfadio/core/server/store/retrieval-attempts.js');
+    const { prepareRetrievalQueries } = await import('@crossfadio/core/server/music-agent/retrieval-history.js');
     const entry = {
       query: '点播失败 query',
       normalizedQuery: '点播失败 query',
@@ -340,9 +340,9 @@ describe('Retrieval History', () => {
       createQueryFunnelState,
       recordFinalQueryFunnel,
       recordQueryFunnelSearch,
-    } = await import('../../src/server/music-agent/query-funnel.js');
-    const { recordRetrievalQueryFunnel } = await import('../../src/server/music-agent/retrieval-history.js');
-    const { listRecentRetrievalAttempts } = await import('../../src/server/store/retrieval-attempts.js');
+    } = await import('@crossfadio/core/server/music-agent/query-funnel.js');
+    const { recordRetrievalQueryFunnel } = await import('@crossfadio/core/server/music-agent/retrieval-history.js');
+    const { listRecentRetrievalAttempts } = await import('@crossfadio/core/server/store/retrieval-attempts.js');
     const attemptedAt = new Date('2026-07-17T02:00:00.000Z');
     const state = createQueryFunnelState({
       runId: 'run-persist',
@@ -378,8 +378,8 @@ describe('Retrieval History', () => {
   });
 
   it('Explicit Request 也跳过同 run 已经落库的 query', async () => {
-    const { appendRetrievalAttempts } = await import('../../src/server/store/retrieval-attempts.js');
-    const { prepareRetrievalQueries } = await import('../../src/server/music-agent/retrieval-history.js');
+    const { appendRetrievalAttempts } = await import('@crossfadio/core/server/store/retrieval-attempts.js');
+    const { prepareRetrievalQueries } = await import('@crossfadio/core/server/music-agent/retrieval-history.js');
     appendRetrievalAttempts({
       userId: 'user-1',
       runId: 'same-run',
@@ -411,8 +411,8 @@ describe('Retrieval History', () => {
   });
 
   it('策略只读取最近 14 天，窗口外历史不产生压力', async () => {
-    const { appendRetrievalAttempts } = await import('../../src/server/store/retrieval-attempts.js');
-    const { prepareRetrievalQueries } = await import('../../src/server/music-agent/retrieval-history.js');
+    const { appendRetrievalAttempts } = await import('@crossfadio/core/server/store/retrieval-attempts.js');
+    const { prepareRetrievalQueries } = await import('@crossfadio/core/server/music-agent/retrieval-history.js');
     appendRetrievalAttempts({
       userId: 'user-1',
       runId: 'old-run',

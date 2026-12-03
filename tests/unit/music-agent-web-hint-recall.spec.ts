@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
-import { CandidatePool } from '../../src/server/music-agent/candidates';
-import type { EntityRecallNcmClient } from '../../src/server/music-agent/entity-recall';
-import { recallFromWebDiscoveryHints } from '../../src/server/music-agent/web-hint-recall';
-import type { MusicAgentContextSummary, MusicEntityHint } from '../../src/server/music-agent/schema';
+import { CandidatePool } from '@crossfadio/core/server/music-agent/candidates.js';
+import type { EntityRecallNcmClient } from '@crossfadio/core/server/music-agent/entity-recall.js';
+import { recallFromWebDiscoveryHints } from '@crossfadio/core/server/music-agent/web-hint-recall.js';
+import type { MusicAgentContextSummary, MusicEntityHint } from '@crossfadio/core/server/music-agent/schema.js';
 
 describe('MusicAgent web hint recall', () => {
   it('recalls sourced artist hints through entity recall with web-hint provenance', async () => {

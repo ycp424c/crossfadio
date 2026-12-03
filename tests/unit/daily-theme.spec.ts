@@ -2,14 +2,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { resetConfigForTest } from '../../src/server/config';
-import { initDb, _resetDbForTest } from '../../src/server/store/db';
+import { resetConfigForTest } from '@crossfadio/core/server/config.js';
+import { initDb, _resetDbForTest } from '@crossfadio/core/server/store/db.js';
 import {
   _resetForTest,
   getDailyTheme,
   getOrGenerateDailyTheme,
   getOrGenerateDailyThemeWithin
-} from '../../src/server/daily-theme';
+} from '@crossfadio/core/server/daily-theme.js';
 
 const originalEnv = { ...process.env };
 

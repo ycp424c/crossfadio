@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { deriveKey, encrypt, decrypt } from '../../src/server/crypto';
+import { deriveKey, encrypt, decrypt } from '@crossfadio/core/server/crypto.js';
 
 describe('crypto', () => {
   const key = deriveKey('test-secret-key-for-unit-tests');

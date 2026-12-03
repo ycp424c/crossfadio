@@ -4,7 +4,7 @@ import {
   readRecallSearchCache,
   recallSearchCacheKey,
   writeRecallSearchCache
-} from '../../src/server/music-agent/recall-search';
+} from '@crossfadio/core/server/music-agent/recall-search.js';
 
 describe('MusicAgent recall search helpers', () => {
   afterEach(() => {

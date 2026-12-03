@@ -2,19 +2,19 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createExplicitExclusionResolutionWorker } from '../../src/server/jobs/explicit-exclusion-resolution-worker';
-import { _resetDbForTest, initDb } from '../../src/server/store/db';
+import { createExplicitExclusionResolutionWorker } from '@crossfadio/core/server/jobs/explicit-exclusion-resolution-worker.js';
+import { _resetDbForTest, initDb } from '@crossfadio/core/server/store/db.js';
 import {
   beginExplicitExclusionResolutionAttempt,
   completeExplicitExclusionResolution,
   createPendingExplicitTrackExclusion,
   getExplicitExclusionResolutionByExclusionId
-} from '../../src/server/store/explicit-exclusion-resolutions';
+} from '@crossfadio/core/server/store/explicit-exclusion-resolutions.js';
 import {
   createExplicitExclusion,
   findMatchingExplicitExclusion,
   listActiveExplicitExclusions
-} from '../../src/server/store/explicit-exclusions';
+} from '@crossfadio/core/server/store/explicit-exclusions.js';
 
 const originalDataDir = process.env.CROSSFADIO_DATA_DIR;
 let dataDir: string;

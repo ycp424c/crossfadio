@@ -3,9 +3,9 @@ import { z } from 'zod';
 import {
   listSuspendedUsers,
   setUserAccessStatus
-} from '../../store/user-access-controls.js';
-import { getConfig } from '../../config.js';
-import { getLogger } from '../../logger.js';
+} from '@crossfadio/core/server/store/user-access-controls.js';
+import { getConfig } from '@crossfadio/core/server/config.js';
+import { getLogger } from '@crossfadio/core/server/logger.js';
 
 // ── GET /api/access/suspended ───────────────────────────────────────────────────
 

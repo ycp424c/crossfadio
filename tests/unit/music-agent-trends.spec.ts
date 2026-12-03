@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { TrendContext, TrendTrackHint } from '../../src/server/music-agent/schema.js';
+import type { TrendContext, TrendTrackHint } from '@crossfadio/core/server/music-agent/schema.js';
 
 let previousDataDir: string | undefined;
 let tempDataDir: string;
@@ -26,7 +26,7 @@ afterEach(() => {
 
 describe('music-agent trend context', () => {
   it('builds trend context from NCM trend endpoints', async () => {
-    const { buildTrendContext } = await import('../../src/server/music-agent/trends.js');
+    const { buildTrendContext } = await import('@crossfadio/core/server/music-agent/trends.js');
     const topSongHint: TrendTrackHint = {
       title: 'New Song',
       artist: 'New Artist',
@@ -56,7 +56,7 @@ describe('music-agent trend context', () => {
 
   it('returns fresh cache without depending on NCM', async () => {
     const { buildTrendContext, readTrendCache, writeTrendCache } = await import(
-      '../../src/server/music-agent/trends.js'
+      '@crossfadio/core/server/music-agent/trends.js'
     );
     const cached: TrendContext = {
       fetchedAt: new Date().toISOString(),
@@ -97,7 +97,7 @@ describe('music-agent trend context', () => {
   });
 
   it('returns empty context when NCM trend methods fail', async () => {
-    const { buildTrendContext } = await import('../../src/server/music-agent/trends.js');
+    const { buildTrendContext } = await import('@crossfadio/core/server/music-agent/trends.js');
     const ncmClient = {
       getSearchHotDetail: vi.fn(async () => {
         throw new Error('search hot unavailable');
@@ -125,7 +125,7 @@ describe('music-agent trend context', () => {
   });
 
   it('does not call NCM when trend fetch budget is exhausted', async () => {
-    const { buildTrendContext } = await import('../../src/server/music-agent/trends.js');
+    const { buildTrendContext } = await import('@crossfadio/core/server/music-agent/trends.js');
     const ncmClient = {
       getSearchHotDetail: vi.fn(async () => [{ searchWord: 'should not load' }]),
       getTopSongHints: vi.fn(async () => [
@@ -154,7 +154,7 @@ describe('music-agent trend context', () => {
   });
 
   it('keeps successful trend sources when one NCM source fails', async () => {
-    const { buildTrendContext } = await import('../../src/server/music-agent/trends.js');
+    const { buildTrendContext } = await import('@crossfadio/core/server/music-agent/trends.js');
     const ncmClient = {
       getSearchHotDetail: vi.fn(async () => {
         throw new Error('search hot unavailable');
@@ -188,7 +188,7 @@ describe('music-agent trend context', () => {
     const cachePath = path.join(tempDataDir, 'cache', 'trends', 'zh-CN.json');
     fs.mkdirSync(path.dirname(cachePath), { recursive: true });
     fs.writeFileSync(cachePath, '{invalid', 'utf8');
-    const { readTrendCache } = await import('../../src/server/music-agent/trends.js');
+    const { readTrendCache } = await import('@crossfadio/core/server/music-agent/trends.js');
 
     await expect(readTrendCache('zh-CN')).resolves.toBeNull();
   });

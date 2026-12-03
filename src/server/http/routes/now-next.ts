@@ -1,12 +1,12 @@
 import type { Request, RequestHandler, Response } from 'express';
 import { z } from 'zod';
-import { NcmApiError, type NcmClient } from '../../ncm/client.js';
+import { NcmApiError, type NcmClient } from '@crossfadio/core/server/ncm/client.js';
 import {
   NCM_ERROR_CODE,
   nextTrackResponseSchema,
   nowPlayingResponseSchema,
   type NcmErrorCode
-} from '../../../shared/schema.js';
+} from '@crossfadio/core/shared/schema.js';
 
 type AuthedRequest = Request & { userId: string; ncmClient: NcmClient };
 

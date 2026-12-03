@@ -15,7 +15,7 @@ const originalEnv = {
 };
 
 beforeEach(async () => {
-  const { resetConfigForTest } = await import('../../src/server/config.js');
+  const { resetConfigForTest } = await import('@crossfadio/core/server/config.js');
   resetConfigForTest();
   process.env.CROSSFADIO_JWT_SECRET = 'jwt-test';
   process.env.CROSSFADIO_LLM_BASE_URL = 'https://llm.example/v1';
@@ -42,13 +42,13 @@ afterEach(async () => {
   restoreEnv('CROSSFADIO_EMBEDDING_MODEL', originalEnv.embeddingModel);
   restoreEnv('CROSSFADIO_EMBEDDING_DIMENSIONS', originalEnv.embeddingDimensions);
   restoreEnv('CROSSFADIO_EMBEDDING_SEND_DIMENSIONS', originalEnv.embeddingSendDimensions);
-  const { resetConfigForTest } = await import('../../src/server/config.js');
+  const { resetConfigForTest } = await import('@crossfadio/core/server/config.js');
   resetConfigForTest();
 });
 
 describe('embedding config', () => {
   it('keeps embedding disabled when the explicit embedding key is absent', async () => {
-    const { loadConfig } = await import('../../src/server/config.js');
+    const { loadConfig } = await import('@crossfadio/core/server/config.js');
 
     expect(loadConfig().embedding).toBeNull();
   });
@@ -56,7 +56,7 @@ describe('embedding config', () => {
   it('uses independent embedding env vars with DashScope-compatible defaults', async () => {
     process.env.CROSSFADIO_EMBEDDING_API_KEY = 'bailian-key';
 
-    const { loadConfig } = await import('../../src/server/config.js');
+    const { loadConfig } = await import('@crossfadio/core/server/config.js');
 
     expect(loadConfig().embedding).toEqual({
       baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
@@ -73,7 +73,7 @@ describe('embedding config', () => {
     process.env.CROSSFADIO_EMBEDDING_MODEL = 'custom-embedding';
     process.env.CROSSFADIO_EMBEDDING_DIMENSIONS = '768';
 
-    const { loadConfig } = await import('../../src/server/config.js');
+    const { loadConfig } = await import('@crossfadio/core/server/config.js');
 
     expect(loadConfig().embedding).toEqual({
       baseUrl: 'https://embedding.example/v1',
@@ -91,7 +91,7 @@ describe('embedding config', () => {
     process.env.CROSSFADIO_EMBEDDING_DIMENSIONS = '2560';
     process.env.CROSSFADIO_EMBEDDING_SEND_DIMENSIONS = '0';
 
-    const { loadConfig } = await import('../../src/server/config.js');
+    const { loadConfig } = await import('@crossfadio/core/server/config.js');
 
     expect(loadConfig().embedding).toEqual({
       baseUrl: 'https://embedding.example/v1',

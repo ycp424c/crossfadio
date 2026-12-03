@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { MusicEntityRecord } from '../../src/server/store/music-entities';
+import type { MusicEntityRecord } from '@crossfadio/core/server/store/music-entities.js';
 import {
   entityFromStoredRecord,
   findVerifiedAlbum,
@@ -7,7 +7,7 @@ import {
   parseEntityRecallInput,
   trackMatchesArtist,
   trackMatchesKnownEntityFields
-} from '../../src/server/music-agent/entity-hypotheses';
+} from '@crossfadio/core/server/music-agent/entity-hypotheses.js';
 
 describe('MusicAgent entity hypotheses', () => {
   it('parses explicit entities and sourced web hints without changing problem labels', () => {

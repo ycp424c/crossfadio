@@ -9,12 +9,12 @@ let dataDir: string;
 beforeEach(async () => {
   dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'crossfadio-listening-store-'));
   process.env.CROSSFADIO_DATA_DIR = dataDir;
-  const { initDb } = await import('../../src/server/store/db.js');
+  const { initDb } = await import('@crossfadio/core/server/store/db.js');
   initDb();
 });
 
 afterEach(async () => {
-  const { _resetDbForTest } = await import('../../src/server/store/db.js');
+  const { _resetDbForTest } = await import('@crossfadio/core/server/store/db.js');
   _resetDbForTest();
   fs.rmSync(dataDir, { recursive: true, force: true });
   if (originalDataDir === undefined) delete process.env.CROSSFADIO_DATA_DIR;
@@ -27,7 +27,7 @@ describe('Listening Episode store maintenance', () => {
       cleanupStaleListeningEpisodes,
       createListeningEpisode,
       getListeningEpisode
-    } = await import('../../src/server/store/listening-episodes.js');
+    } = await import('@crossfadio/core/server/store/listening-episodes.js');
     const startedAt = new Date('2026-07-17T00:00:00.000Z');
     createListeningEpisode('user-a', 'episode-a', {
       playerInstanceId: 'player-a',
@@ -52,7 +52,7 @@ describe('Listening Episode store maintenance', () => {
       checkpointListeningEpisode,
       createListeningEpisode,
       getListeningEpisode
-    } = await import('../../src/server/store/listening-episodes.js');
+    } = await import('@crossfadio/core/server/store/listening-episodes.js');
     const startedAt = new Date('2026-07-17T00:00:00.000Z');
     createListeningEpisode('user-a', 'episode-guard', {
       playerInstanceId: 'player-a',
@@ -81,8 +81,8 @@ describe('Listening Episode store maintenance', () => {
     const {
       createListeningEpisode,
       listListeningEpisodesInWindow
-    } = await import('../../src/server/store/listening-episodes.js');
-    const { getDb } = await import('../../src/server/store/db.js');
+    } = await import('@crossfadio/core/server/store/listening-episodes.js');
+    const { getDb } = await import('@crossfadio/core/server/store/db.js');
     const createAt = (id: string, now: string) => createListeningEpisode('user-window', id, {
       playerInstanceId: 'player-a',
       deckId: 'main',
@@ -111,7 +111,7 @@ describe('Listening Episode store maintenance', () => {
 
   it('enforces a per-user UTC-day quota while keeping retries idempotent', async () => {
     const { createListeningEpisode } = await import(
-      '../../src/server/store/listening-episodes.js'
+      '@crossfadio/core/server/store/listening-episodes.js'
     );
     const now = new Date('2026-07-17T12:00:00.000Z');
     const input = {

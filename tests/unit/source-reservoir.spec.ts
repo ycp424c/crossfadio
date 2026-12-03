@@ -11,12 +11,12 @@ beforeEach(async () => {
   vi.resetModules();
   dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'crossfadio-source-reservoir-'));
   process.env.CROSSFADIO_DATA_DIR = dataDir;
-  const { initDb } = await import('../../src/server/store/db.js');
+  const { initDb } = await import('@crossfadio/core/server/store/db.js');
   initDb();
 });
 
 afterEach(async () => {
-  const { _resetDbForTest } = await import('../../src/server/store/db.js');
+  const { _resetDbForTest } = await import('@crossfadio/core/server/store/db.js');
   _resetDbForTest();
   fs.rmSync(dataDir, { recursive: true, force: true });
   if (originalDataDir === undefined) delete process.env.CROSSFADIO_DATA_DIR;
@@ -25,7 +25,7 @@ afterEach(async () => {
 
 describe('Source Reservoir', () => {
   it('120 分钟内阻止自主重复抓取，但显式请求可绕过', async () => {
-    const reservoir = await import('../../src/server/store/source-reservoir.js');
+    const reservoir = await import('@crossfadio/core/server/store/source-reservoir.js');
     const identity = reservoir.buildSourceReservoirIdentity({
       sourceKind: 'search',
       sourceRef: ' 深夜   爵士 '
@@ -56,7 +56,7 @@ describe('Source Reservoir', () => {
   });
 
   it('跨轮返回未消费候选，成功消费后从所有来源成员关系中移除', async () => {
-    const reservoir = await import('../../src/server/store/source-reservoir.js');
+    const reservoir = await import('@crossfadio/core/server/store/source-reservoir.js');
     const first = reservoir.buildSourceReservoirIdentity({ sourceKind: 'playlist', sourceRef: 'p-1' });
     const second = reservoir.buildSourceReservoirIdentity({ sourceKind: 'search', sourceRef: 'city pop' });
     for (const [identity, tracks] of [
@@ -89,7 +89,7 @@ describe('Source Reservoir', () => {
   });
 
   it('来源最多保留 30 首、用户最多保留 200 首并在两小时后过期', async () => {
-    const reservoir = await import('../../src/server/store/source-reservoir.js');
+    const reservoir = await import('@crossfadio/core/server/store/source-reservoir.js');
     for (let sourceIndex = 0; sourceIndex < 7; sourceIndex += 1) {
       const identity = reservoir.buildSourceReservoirIdentity({
         sourceKind: 'search', sourceRef: `query-${sourceIndex}`
@@ -118,8 +118,8 @@ describe('Source Reservoir', () => {
     const searchSongs = vi.fn(async () => [
       { id: 'wrong-track', name: 'Wrong Song', artists: ['Wrong Artist'], durationMs: 180_000 }
     ]);
-    const { CandidatePool } = await import('../../src/server/music-agent/candidates.js');
-    const { recallFromEntity } = await import('../../src/server/music-agent/entity-recall.js');
+    const { CandidatePool } = await import('@crossfadio/core/server/music-agent/candidates.js');
+    const { recallFromEntity } = await import('@crossfadio/core/server/music-agent/entity-recall.js');
     const input = {
       entity: { type: 'track' as const, title: 'Wanted Song', artist: 'Wanted Artist' },
       ncmClient: {

@@ -8,11 +8,11 @@ import {
   summarizeCandidateAdmission,
   upsertTracks,
   usesExternalQuality
-} from '../../src/server/music-agent/candidate-admission';
-import { CandidatePool } from '../../src/server/music-agent/candidates';
-import type { MusicAgentContextSummary, MusicCandidate, MusicCandidateScores } from '../../src/server/music-agent/schema';
-import { createSelectionDecisionRecorder } from '../../src/server/music-agent/selection-policy/decision-trace';
-import { buildSelectionPolicyReplayCases } from '../../src/server/music-agent/selection-policy/replay-case';
+} from '@crossfadio/core/server/music-agent/candidate-admission.js';
+import { CandidatePool } from '@crossfadio/core/server/music-agent/candidates.js';
+import type { MusicAgentContextSummary, MusicCandidate, MusicCandidateScores } from '@crossfadio/core/server/music-agent/schema.js';
+import { createSelectionDecisionRecorder } from '@crossfadio/core/server/music-agent/selection-policy/decision-trace.js';
+import { buildSelectionPolicyReplayCases } from '@crossfadio/core/server/music-agent/selection-policy/replay-case.js';
 
 describe('MusicAgent candidate admission helpers', () => {
   it('converts NCM tracks into candidates and clones score and quality signal objects', () => {

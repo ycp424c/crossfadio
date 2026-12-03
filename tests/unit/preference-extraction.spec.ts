@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { _resetDbForTest, getDb, initDb } from '../../src/server/store/db';
+import { _resetDbForTest, getDb, initDb } from '@crossfadio/core/server/store/db.js';
 import {
   claimPreferenceExtractionBatch,
   createPreferenceExtractionBatch,
@@ -10,15 +10,15 @@ import {
   getPreferenceExtractionBatch,
   markPreferenceExtractionBatchRetryable,
   releasePreferenceExtractionBatch
-} from '../../src/server/store/preference-extraction-batches';
-import { listEffectivePreferenceEvidence } from '../../src/server/store/preference-evidence';
+} from '@crossfadio/core/server/store/preference-extraction-batches.js';
+import { listEffectivePreferenceEvidence } from '@crossfadio/core/server/store/preference-evidence.js';
 import {
   applyPreferenceExtractionOutput,
   enqueuePreferenceExtractionMessage,
   recordPreferenceExtractionFailure,
   runPreferenceExtractionBatch
-} from '../../src/server/music-agent/preference-extraction';
-import { getUnextractedMessages, saveMessage } from '../../src/server/store/messages';
+} from '@crossfadio/core/server/music-agent/preference-extraction.js';
+import { getUnextractedMessages, saveMessage } from '@crossfadio/core/server/store/messages.js';
 
 const originalDataDir = process.env.CROSSFADIO_DATA_DIR;
 let dataDir: string;

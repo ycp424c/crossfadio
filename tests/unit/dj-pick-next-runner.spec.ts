@@ -1,6 +1,6 @@
 import { describe, expect, it, vi, afterEach } from 'vitest';
-import { createDjPickNextRunner } from '../../src/server/dj/pickNextRunner';
-import type { NcmClient } from '../../src/server/ncm/client';
+import { createDjPickNextRunner } from '@crossfadio/core/server/dj/pickNextRunner.js';
+import type { NcmClient } from '@crossfadio/core/server/ncm/client.js';
 
 const ncmClient = {} as NcmClient;
 

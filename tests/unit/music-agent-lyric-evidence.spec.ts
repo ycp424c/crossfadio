@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cleanLyricLines, prepareLyricEvidence } from '../../src/server/music-agent/lyric-evidence';
+import { cleanLyricLines, prepareLyricEvidence } from '@crossfadio/core/server/music-agent/lyric-evidence.js';
 
 describe('prepareLyricEvidence', () => {
   it('extracts normalized credits before keeping a short lyric in full', () => {

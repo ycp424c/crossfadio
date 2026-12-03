@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   djMemorySnapshotMetadataSchema,
   djMemoryProjectionSchema
-} from '../../src/shared/dj-memory';
+} from '@crossfadio/core/shared/dj-memory.js';
 
 describe('DJ Memory shared schema', () => {
   it('preserves source authority and freshness in a point-in-time snapshot', () => {

@@ -1,6 +1,6 @@
 import type { Request, Response } from 'express';
-import type { NcmClient } from '../../ncm/client.js';
-import { getRecentMessages } from '../../store/messages.js';
+import type { NcmClient } from '@crossfadio/core/server/ncm/client.js';
+import { getRecentMessages } from '@crossfadio/core/server/store/messages.js';
 
 type AuthedRequest = Request & { userId: string; ncmClient: NcmClient };
 

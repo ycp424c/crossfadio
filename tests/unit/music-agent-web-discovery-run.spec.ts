@@ -2,14 +2,14 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   evaluateWebMusicDiscoveryGate,
   runWebMusicDiscovery
-} from '../../src/server/music-agent/web-discovery-run';
+} from '@crossfadio/core/server/music-agent/web-discovery-run.js';
 import type {
   MusicAgentContextSummary,
   MusicCandidate,
   MusicCandidateScores,
   MusicEntityHint,
   QueryFunnelEntry
-} from '../../src/server/music-agent/schema';
+} from '@crossfadio/core/server/music-agent/schema.js';
 
 describe('MusicAgent web discovery runner', () => {
   it('runs provider discovery with bounded hints and parsed sourced hints', async () => {

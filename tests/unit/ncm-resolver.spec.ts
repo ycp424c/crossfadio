@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const loggerWarn = vi.hoisted(() => vi.fn());
 
-vi.mock('../../src/server/logger', () => ({
+vi.mock('@crossfadio/core/server/logger.js', () => ({
   getLogger: () => ({ info: vi.fn(), warn: loggerWarn, error: vi.fn(), debug: vi.fn() })
 }));
 
@@ -23,7 +23,7 @@ function makeClient(id: string | null) {
 
 describe('resolveTrackQuery', () => {
   it('returns ncmId for found track', async () => {
-    const { resolveTrackQuery, clearResolverCache } = await import('../../src/server/ncm/resolver');
+    const { resolveTrackQuery, clearResolverCache } = await import('@crossfadio/core/server/ncm/resolver.js');
     clearResolverCache();
     const client = makeClient('42');
     const result = await resolveTrackQuery('some song', client as never);
@@ -32,7 +32,7 @@ describe('resolveTrackQuery', () => {
   });
 
   it('returns null when no results', async () => {
-    const { resolveTrackQuery, clearResolverCache } = await import('../../src/server/ncm/resolver');
+    const { resolveTrackQuery, clearResolverCache } = await import('@crossfadio/core/server/ncm/resolver.js');
     clearResolverCache();
     const client = makeClient(null);
     const result = await resolveTrackQuery('missing song', client as never);
@@ -40,7 +40,7 @@ describe('resolveTrackQuery', () => {
   });
 
   it('caches the result on second call', async () => {
-    const { resolveTrackQuery, clearResolverCache } = await import('../../src/server/ncm/resolver');
+    const { resolveTrackQuery, clearResolverCache } = await import('@crossfadio/core/server/ncm/resolver.js');
     clearResolverCache();
     const client = makeClient('99');
     await resolveTrackQuery('cached song', client as never);
@@ -49,7 +49,7 @@ describe('resolveTrackQuery', () => {
   });
 
   it('returns null on client error', async () => {
-    const { resolveTrackQuery, clearResolverCache } = await import('../../src/server/ncm/resolver');
+    const { resolveTrackQuery, clearResolverCache } = await import('@crossfadio/core/server/ncm/resolver.js');
     clearResolverCache();
     const client = { searchSongs: vi.fn().mockRejectedValue(new Error('network')) };
     const result = await resolveTrackQuery('bad song', client as never);
@@ -59,7 +59,7 @@ describe('resolveTrackQuery', () => {
 
 describe('resolveTrackIdentity', () => {
   it('logs only a stable error code and query hash when the provider fails', async () => {
-    const { resolveTrackIdentity } = await import('../../src/server/ncm/resolver');
+    const { resolveTrackIdentity } = await import('@crossfadio/core/server/ncm/resolver.js');
     const client = {
       searchSongs: vi.fn().mockRejectedValue(Object.assign(
         new Error('PRIVATE provider echo: Secret Ban Song by Private Artist'),
@@ -86,7 +86,7 @@ describe('resolveTrackIdentity', () => {
   });
 
   it('keeps a title-only lookup ambiguous when multiple exact tracks match', async () => {
-    const { resolveTrackIdentity } = await import('../../src/server/ncm/resolver');
+    const { resolveTrackIdentity } = await import('@crossfadio/core/server/ncm/resolver.js');
     const client = {
       searchSongs: vi.fn().mockResolvedValue([
         { id: '1', name: 'Hello', artists: ['Adele'] },
@@ -101,7 +101,7 @@ describe('resolveTrackIdentity', () => {
   });
 
   it('uses the artist to select one exact identity among same-title candidates', async () => {
-    const { resolveTrackIdentity } = await import('../../src/server/ncm/resolver');
+    const { resolveTrackIdentity } = await import('@crossfadio/core/server/ncm/resolver.js');
     const client = {
       searchSongs: vi.fn().mockResolvedValue([
         { id: '1', name: 'Hello', artists: ['Adele'] },
@@ -119,7 +119,7 @@ describe('resolveTrackIdentity', () => {
   });
 
   it('does not turn a fuzzy search result into a hard identity', async () => {
-    const { resolveTrackIdentity } = await import('../../src/server/ncm/resolver');
+    const { resolveTrackIdentity } = await import('@crossfadio/core/server/ncm/resolver.js');
     const client = {
       searchSongs: vi.fn().mockResolvedValue([
         { id: '1', name: 'Hello (Live)', artists: ['Adele'] }
@@ -132,7 +132,7 @@ describe('resolveTrackIdentity', () => {
   });
 
   it('keeps duplicate provider versions ambiguous even when title and artist match', async () => {
-    const { resolveTrackIdentity } = await import('../../src/server/ncm/resolver');
+    const { resolveTrackIdentity } = await import('@crossfadio/core/server/ncm/resolver.js');
     const client = {
       searchSongs: vi.fn().mockResolvedValue([
         { id: '1', name: 'Hello', artists: ['Adele'] },

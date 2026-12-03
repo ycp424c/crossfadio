@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { resetConfigForTest } from '../../src/server/config';
-import { isSearchConfigured, searchHotTopics } from '../../src/server/doubao-search';
+import { resetConfigForTest } from '@crossfadio/core/server/config.js';
+import { isSearchConfigured, searchHotTopics } from '@crossfadio/core/server/doubao-search.js';
 
 const originalEnv = { ...process.env };
 

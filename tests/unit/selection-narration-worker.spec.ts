@@ -2,23 +2,23 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { SelectionDecisionTrace, SelectionJourneySnapshot } from '../../src/shared/selection';
-import { _resetDbForTest, getDb, initDb } from '../../src/server/store/db';
+import type { SelectionDecisionTrace, SelectionJourneySnapshot } from '@crossfadio/core/shared/selection.js';
+import { _resetDbForTest, getDb, initDb } from '@crossfadio/core/server/store/db.js';
 import {
   completeSelectionJourneyNarration,
   failSelectionJourneyNarrationTerminal,
   getSelectionJourney,
   saveSelectionJourney
-} from '../../src/server/store/selection-journeys';
+} from '@crossfadio/core/server/store/selection-journeys.js';
 import {
   claimNextSelectionNarration,
   enqueueSelectionNarration,
   failSelectionNarration,
   getSelectionNarration
-} from '../../src/server/store/selection-narration-outbox';
-import { createSelectionJourneyNarrationWorker } from '../../src/server/jobs/selection-journey-narration-worker';
-import { recordSelectionReplayRun } from '../../src/server/store/selection-replay';
-import { LlmError } from '../../src/server/llm/client';
+} from '@crossfadio/core/server/store/selection-narration-outbox.js';
+import { createSelectionJourneyNarrationWorker } from '@crossfadio/core/server/jobs/selection-journey-narration-worker.js';
+import { recordSelectionReplayRun } from '@crossfadio/core/server/store/selection-replay.js';
+import { LlmError } from '@crossfadio/core/server/llm/client.js';
 
 let dataDir: string;
 

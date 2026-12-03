@@ -2,10 +2,10 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { resetConfigForTest } from '../../src/server/config';
-import { _resetForTest as resetDailyThemeForTest } from '../../src/server/daily-theme';
-import { setLocation } from '../../src/server/store/location';
-import { initDb, _resetDbForTest } from '../../src/server/store/db';
+import { resetConfigForTest } from '@crossfadio/core/server/config.js';
+import { _resetForTest as resetDailyThemeForTest } from '@crossfadio/core/server/daily-theme.js';
+import { setLocation } from '@crossfadio/core/server/store/location.js';
+import { initDb, _resetDbForTest } from '@crossfadio/core/server/store/db.js';
 import {
   createGetSettingsHandler,
   createPreviewTtsHandler,
@@ -13,16 +13,16 @@ import {
   createGetPlayerContextHandler
 } from '../../src/server/http/routes/settings';
 import { createAnalyzeTasteHandler, runTasteAnalysis } from '../../src/server/http/routes/taste-analysis';
-import { NCM_ERROR_CODE } from '../../src/shared/schema';
-import { DEFAULT_TTS_MODEL, DEFAULT_TTS_VOICE } from '../../src/shared/tts';
+import { NCM_ERROR_CODE } from '@crossfadio/core/shared/schema.js';
+import { DEFAULT_TTS_MODEL, DEFAULT_TTS_VOICE } from '@crossfadio/core/shared/tts.js';
 import {
   acquireResourcePermit,
   _resetResourceGovernorForTest,
   ResourceLimitError
 } from '../../src/server/resource-governor';
 import { _resetResourcePolicyForTest } from '../../src/server/resource-policy';
-import { getDailyCreditsUsage } from '../../src/server/store/resource-usage';
-import { formatShanghaiDate } from '../../src/server/timezone';
+import { getDailyCreditsUsage } from '@crossfadio/core/server/store/resource-usage.js';
+import { formatShanghaiDate } from '@crossfadio/core/server/timezone.js';
 import { loadAllowlist } from '../../src/server/allowlist';
 
 const originalEnv = { ...process.env };
@@ -112,7 +112,7 @@ describe('settings routes', () => {
     process.env.CROSSFADIO_TTS_SECRET_ID = 'AKID-test';
     process.env.CROSSFADIO_TTS_SECRET_KEY = 'secret-key';
     resetConfigForTest();
-    const { setPref } = await import('../../src/server/store/prefs');
+    const { setPref } = await import('@crossfadio/core/server/store/prefs.js');
     setPref('test-user', 'tts.voice', 'Ethan');
 
     const handler = createGetSettingsHandler();
@@ -126,7 +126,7 @@ describe('settings routes', () => {
   it('returns a voice that always passes PUT validation after a provider switch', async () => {
     // 用户 pref 残留 OpenAI 旧音色，provider 已切回 aliyun-qwen：GET 必须归一化为合法 Qwen 音色，
     // 前端原样回传时 PUT 不能 400（否则保存其他配置也会失败）。
-    const { setPref } = await import('../../src/server/store/prefs');
+    const { setPref } = await import('@crossfadio/core/server/store/prefs.js');
     setPref('test-user', 'tts.voice', 'alloy');
 
     const getHandler = createGetSettingsHandler();
@@ -142,7 +142,7 @@ describe('settings routes', () => {
   });
 
   it('stores voice per provider without overwriting the legacy preference during a provider round trip', async () => {
-    const { getPref, setPref } = await import('../../src/server/store/prefs');
+    const { getPref, setPref } = await import('@crossfadio/core/server/store/prefs.js');
     setPref('test-user', 'tts.voice', '1004');
 
     const aliyunGetRes = createJsonResponse();
@@ -217,7 +217,7 @@ describe('settings routes', () => {
     );
     expect(saveRes.statusCode).toBe(400);
 
-    const { setPref } = await import('../../src/server/store/prefs');
+    const { setPref } = await import('@crossfadio/core/server/store/prefs.js');
     setPref('test-user', 'discovery.mode', 'legacy');
 
     const getHandler = createGetSettingsHandler();
@@ -240,7 +240,7 @@ describe('settings routes', () => {
   });
 
   it('GET reports standard tier with clamped capabilities for an ordinary user', async () => {
-    const { setPref } = await import('../../src/server/store/prefs');
+    const { setPref } = await import('@crossfadio/core/server/store/prefs.js');
     setPref('standard-user', 'llm.thinkingEnabled', true);
     setPref('standard-user', 'dj.autoFillBatchSize', 5);
 
@@ -258,7 +258,7 @@ describe('settings routes', () => {
   });
 
   it('GET reports priority tier with stored preferences for a priority user', async () => {
-    const { setPref } = await import('../../src/server/store/prefs');
+    const { setPref } = await import('@crossfadio/core/server/store/prefs.js');
     setPref('test-user', 'llm.thinkingEnabled', true);
     setPref('test-user', 'dj.autoFillBatchSize', 5);
 
@@ -285,7 +285,7 @@ describe('settings routes', () => {
 
     expect(saveRes.statusCode).toBe(403);
     expect(saveRes.body).toMatchObject({ ok: false, error: 'resource_tier_restricted' });
-    const { getPref } = await import('../../src/server/store/prefs');
+    const { getPref } = await import('@crossfadio/core/server/store/prefs.js');
     expect(getPref<boolean>('standard-user', 'llm.thinkingEnabled')).not.toBe(true);
   });
 
@@ -299,7 +299,7 @@ describe('settings routes', () => {
 
     expect(saveRes.statusCode).toBe(403);
     expect(saveRes.body).toMatchObject({ ok: false, error: 'resource_tier_restricted' });
-    const { getPref } = await import('../../src/server/store/prefs');
+    const { getPref } = await import('@crossfadio/core/server/store/prefs.js');
     expect(getPref<number>('standard-user', 'dj.autoFillBatchSize')).not.toBe(3);
   });
 
@@ -409,7 +409,7 @@ describe('settings player context route', () => {
   });
 
   it('skips daily theme generation when preference is disabled', async () => {
-    const { setPref } = await import('../../src/server/store/prefs.js');
+    const { setPref } = await import('@crossfadio/core/server/store/prefs.js');
     setPref('test-user', 'dailyTheme.enabled', false);
     vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({
       current_condition: [{ temp_C: '20', weatherDesc: [{ value: 'Clear' }] }]

@@ -1,0 +1,39 @@
+{
+  "name": "@crossfadio/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./shared": {
+      "types": "./dist/shared/schema.d.ts",
+      "default": "./dist/shared/schema.js"
+    },
+    "./shared/*.js": {
+      "types": "./dist/shared/*.d.ts",
+      "default": "./dist/shared/*.js"
+    },
+    "./server/*.js": {
+      "types": "./dist/server/*.d.ts",
+      "default": "./dist/server/*.js"
+    },
+    "./audio/*.js": {
+      "types": "./dist/audio/*.d.ts",
+      "default": "./dist/audio/*.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "check": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "NeteaseCloudMusicApi": "^4.31.0",
+    "better-sqlite3": "^11.10.0",
+    "pino": "^9.9.0",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/node": "^22.15.3",
+    "typescript": "^5.8.3"
+  }
+}

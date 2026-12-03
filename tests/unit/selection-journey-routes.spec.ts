@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import type { Request, Response } from 'express';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { SelectionJourneySnapshot } from '../../src/shared/selection';
+import type { SelectionJourneySnapshot } from '@crossfadio/core/shared/selection.js';
 
 const originalDataDir = process.env.CROSSFADIO_DATA_DIR;
 let dataDir: string;
@@ -11,12 +11,12 @@ let dataDir: string;
 beforeEach(async () => {
   dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'crossfadio-journey-routes-'));
   process.env.CROSSFADIO_DATA_DIR = dataDir;
-  const { initDb } = await import('../../src/server/store/db.js');
+  const { initDb } = await import('@crossfadio/core/server/store/db.js');
   initDb();
 });
 
 afterEach(async () => {
-  const { _resetDbForTest } = await import('../../src/server/store/db.js');
+  const { _resetDbForTest } = await import('@crossfadio/core/server/store/db.js');
   _resetDbForTest();
   fs.rmSync(dataDir, { recursive: true, force: true });
   if (originalDataDir === undefined) delete process.env.CROSSFADIO_DATA_DIR;
@@ -25,7 +25,7 @@ afterEach(async () => {
 
 describe('Selection Journey history route', () => {
   it('returns only the authenticated user history and caps the requested limit', async () => {
-    const { saveSelectionJourney } = await import('../../src/server/store/selection-journeys.js');
+    const { saveSelectionJourney } = await import('@crossfadio/core/server/store/selection-journeys.js');
     const { createListSelectionJourneysHandler } = await import(
       '../../src/server/http/routes/selection-journeys.js'
     );

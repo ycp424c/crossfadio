@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { LlmClient, LlmError } from '../../src/server/llm/client';
+import { LlmClient, LlmError } from '@crossfadio/core/server/llm/client.js';
 
 function mockFetch(handler: (url: string, init?: RequestInit) => Promise<Response>): void {
   vi.stubGlobal('fetch', vi.fn((input: RequestInfo | URL, init?: RequestInit) => {

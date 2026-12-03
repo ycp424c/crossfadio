@@ -4,8 +4,8 @@ import {
   projectDjMemoryForChat,
   projectDjMemoryForSegue,
   projectDjMemoryForSelection
-} from '../../src/server/dj-memory/projections';
-import { djMemorySnapshotSchema } from '../../src/server/dj-memory/schema';
+} from '@crossfadio/core/server/dj-memory/projections.js';
+import { djMemorySnapshotSchema } from '@crossfadio/core/server/dj-memory/schema.js';
 
 const snapshot = djMemorySnapshotSchema.parse({
   metadata: {

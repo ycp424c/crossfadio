@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createPickReasonCache } from '../../src/server/dj/pick-reason-cache.js';
+import { createPickReasonCache } from '@crossfadio/core/server/dj/pick-reason-cache.js';
 
 describe('DJ pick reason cache', () => {
   it('expires a reason after its short retention window', () => {

@@ -2,10 +2,10 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { resetConfigForTest } from '../../src/server/config';
+import { resetConfigForTest } from '@crossfadio/core/server/config.js';
 import { resolveLlmConfig } from '../../src/server/llm/config';
-import { _resetDbForTest, initDb } from '../../src/server/store/db';
-import { setPref } from '../../src/server/store/prefs';
+import { _resetDbForTest, initDb } from '@crossfadio/core/server/store/db.js';
+import { setPref } from '@crossfadio/core/server/store/prefs.js';
 
 const originalEnv = { ...process.env };
 

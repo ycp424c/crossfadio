@@ -1,8 +1,8 @@
 import type { Request, Response } from 'express';
 import { z } from 'zod';
-import type { NcmClient } from '../../ncm/client.js';
-import { setLocation } from '../../store/location.js';
-import { getLogger } from '../../logger.js';
+import type { NcmClient } from '@crossfadio/core/server/ncm/client.js';
+import { setLocation } from '@crossfadio/core/server/store/location.js';
+import { getLogger } from '@crossfadio/core/server/logger.js';
 
 type AuthedRequest = Request & { userId: string; ncmClient: NcmClient };
 

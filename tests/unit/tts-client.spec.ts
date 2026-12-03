@@ -2,8 +2,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { buildCacheHash } from '../../src/server/tts/cache';
-import { TtsClient, TtsError } from '../../src/server/tts/client';
+import { buildCacheHash } from '@crossfadio/core/server/tts/cache.js';
+import { TtsClient, TtsError } from '@crossfadio/core/server/tts/client.js';
 
 const originalDataDir = process.env.CROSSFADIO_DATA_DIR;
 
@@ -301,6 +301,43 @@ describe('TtsClient.synthesize with tencent-cloud', () => {
     await client.synthesize('a'.repeat(600));
 
     expect(capturedBody?.Text).toBe('a'.repeat(500));
+  });
+
+  it('retries once on transient socket error and succeeds on second attempt', async () => {
+    let attempts = 0;
+    const sessionIds: string[] = [];
+    mockFetch(async (_url, init) => {
+      attempts += 1;
+      const body = JSON.parse(init?.body as string) as { SessionId: string };
+      sessionIds.push(body.SessionId);
+      if (attempts === 1) {
+        throw new TypeError('terminated');
+      }
+      return Response.json({ Response: { Audio: Buffer.from('retried-mp3').toString('base64') } });
+    });
+
+    const client = new TtsClient(tencentBaseConfig);
+    const result = await client.synthesize('重试测试');
+
+    expect(attempts).toBe(2);
+    expect(sessionIds[0]).not.toBe(sessionIds[1]);
+    expect(fs.readFileSync(result.filePath)).toEqual(Buffer.from('retried-mp3'));
+  });
+
+  it('does not retry Tencent API business errors', async () => {
+    let attempts = 0;
+    mockFetch(async () => {
+      attempts += 1;
+      return Response.json({
+        Response: {
+          Error: { Code: 'UnsupportedOperation.PkgExhausted', Message: 'exhausted' }
+        }
+      });
+    });
+
+    const client = new TtsClient(tencentBaseConfig);
+    await expect(client.synthesize('额度耗尽测试')).rejects.toThrow(/PkgExhausted/);
+    expect(attempts).toBe(1);
   });
 });
 

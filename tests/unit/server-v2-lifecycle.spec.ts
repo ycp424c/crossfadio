@@ -5,7 +5,7 @@ describe('DJ v2 server lifecycle', () => {
   it('starts unified retention, extraction, and narration after DB init and stops them first', () => {
     const source = fs.readFileSync('src/server/index.ts', 'utf8');
 
-    expect(source).toContain("from './maintenance/retention.js'");
+    expect(source).toContain("from '@crossfadio/core/server/maintenance/retention.js'");
     expect(source).toContain("from './jobs/selection-narration-runtime.js'");
     expect(source).toContain("from './jobs/preference-extraction-runtime.js'");
     expect(source).toContain("from './jobs/explicit-exclusion-resolution-runtime.js'");

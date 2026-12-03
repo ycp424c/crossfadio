@@ -1,11 +1,11 @@
 import { SignJWT } from 'jose';
-import type { NcmClient } from './client.js';
-import { NCM_QR_CODE, NCM_QR_HINT, type NcmQrCode, type NcmQrHint } from '../../shared/schema.js';
-import { getConfig } from '../config.js';
-import { deriveKey, encrypt } from '../crypto.js';
-import { upsertUser, recordBlockedAttempt } from '../store/users.js';
-import { getUserAccessStatus } from '../store/user-access-controls.js';
-import { ensureUserCorpus } from '../user-corpus/bootstrap.js';
+import type { NcmClient } from '@crossfadio/core/server/ncm/client.js';
+import { NCM_QR_CODE, NCM_QR_HINT, type NcmQrCode, type NcmQrHint } from '@crossfadio/core/shared/schema.js';
+import { getConfig } from '@crossfadio/core/server/config.js';
+import { deriveKey, encrypt } from '@crossfadio/core/server/crypto.js';
+import { upsertUser, recordBlockedAttempt } from '@crossfadio/core/server/store/users.js';
+import { getUserAccessStatus } from '@crossfadio/core/server/store/user-access-controls.js';
+import { ensureUserCorpus } from '@crossfadio/core/server/user-corpus/bootstrap.js';
 
 const QR_MESSAGE: Record<NcmQrCode, string> = {
   [NCM_QR_CODE.EXPIRED]: '二维码已过期，请刷新重试',

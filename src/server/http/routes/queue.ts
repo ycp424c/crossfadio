@@ -1,11 +1,11 @@
 import type { Request, Response } from 'express';
 import { z } from 'zod';
-import type { NcmClient } from '../../ncm/client.js';
+import type { NcmClient } from '@crossfadio/core/server/ncm/client.js';
 import { broadcastToUser } from '../broadcast.js';
 import {
   compareAndSetQueueStateWithTemporaryBans
-} from '../../store/queue.js';
-import { likedQueueResponseSchema } from '../../../shared/schema.js';
+} from '@crossfadio/core/server/store/queue.js';
+import { likedQueueResponseSchema } from '@crossfadio/core/shared/schema.js';
 import {
   MAX_QUEUE_TRACK_ARTIST_LENGTH,
   MAX_QUEUE_TRACK_ARTISTS,
@@ -14,7 +14,7 @@ import {
   MAX_QUEUE_TRACK_NAME_LENGTH,
   MAX_QUEUE_TRACKS,
   MAX_TEMPORARY_QUEUE_BANS_PER_MUTATION
-} from '../../../shared/queue.js';
+} from '@crossfadio/core/shared/queue.js';
 
 type AuthedRequest = Request & { userId: string; ncmClient: NcmClient };
 

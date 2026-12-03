@@ -1,15 +1,15 @@
 import type { Request, Response, RequestHandler } from 'express';
 import { z } from 'zod';
-import type { NcmClient } from '../../ncm/client.js';
+import type { NcmClient } from '@crossfadio/core/server/ncm/client.js';
 import {
   compareAndSetQueueState,
   getQueueStateSnapshot,
   type QueueStateSnapshot
-} from '../../store/queue.js';
+} from '@crossfadio/core/server/store/queue.js';
 import { broadcastToUser } from '../broadcast.js';
-import { getLogger } from '../../logger.js';
+import { getLogger } from '@crossfadio/core/server/logger.js';
 import { initSseRes, writeSseEvent, endSse } from '../sse.js';
-import { createDjPickNextRunner } from '../../dj/pickNextRunner.js';
+import { createDjPickNextRunner } from '@crossfadio/core/server/dj/pickNextRunner.js';
 import { getAutoFillBatchSize, getJobTimeoutMs, runDjPickNext } from '../../dj/pickNextRun.js';
 import {
   MAX_QUEUE_TRACK_ARTIST_LENGTH,
@@ -18,7 +18,7 @@ import {
   MAX_QUEUE_TRACK_ID_LENGTH,
   MAX_QUEUE_TRACK_NAME_LENGTH,
   MAX_QUEUE_TRACKS
-} from '../../../shared/queue.js';
+} from '@crossfadio/core/shared/queue.js';
 import {
   acquireResourcePermit,
   ResourceLimitError,

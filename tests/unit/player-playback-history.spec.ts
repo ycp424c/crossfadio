@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createPlaybackHistory } from '../../src/renderer/playerPlaybackHistory';
 import { selectQueueTrackAt } from '../../src/renderer/playerQueueRuntime';
-import type { QueueTrackDto } from '../../src/shared/schema';
+import type { QueueTrackDto } from '@crossfadio/core/shared/schema.js';
 
 function track(id: string): QueueTrackDto {
   return { id, name: `Track ${id}`, artists: [`Artist ${id}`] };

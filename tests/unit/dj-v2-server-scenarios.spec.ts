@@ -2,28 +2,28 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { MusicCandidate } from '../../src/server/music-agent/schema';
-import type { SelectionDecisionTrace } from '../../src/shared/selection';
-import { _resetDbForTest, initDb } from '../../src/server/store/db';
+import type { MusicCandidate } from '@crossfadio/core/server/music-agent/schema.js';
+import type { SelectionDecisionTrace } from '@crossfadio/core/shared/selection.js';
+import { _resetDbForTest, initDb } from '@crossfadio/core/server/store/db.js';
 import {
   createListeningEpisode,
   finalizeListeningEpisode
-} from '../../src/server/store/listening-episodes';
-import { createExplicitExclusion } from '../../src/server/store/explicit-exclusions';
-import { buildDjMemorySnapshot } from '../../src/server/dj-memory/snapshot';
-import { createMusicAgentSelectionAdapter } from '../../src/server/dj-memory/music-agent-adapter';
-import { evaluateAdmission } from '../../src/server/music-agent/selection-policy/admission';
-import { toSelectionPolicyCandidate } from '../../src/server/music-agent/selection-policy/types';
-import { buildSelectionJourney } from '../../src/server/dj/selection-journey';
-import { getSelectionJourney, saveSelectionJourney } from '../../src/server/store/selection-journeys';
+} from '@crossfadio/core/server/store/listening-episodes.js';
+import { createExplicitExclusion } from '@crossfadio/core/server/store/explicit-exclusions.js';
+import { buildDjMemorySnapshot } from '@crossfadio/core/server/dj-memory/snapshot.js';
+import { createMusicAgentSelectionAdapter } from '@crossfadio/core/server/dj-memory/music-agent-adapter.js';
+import { evaluateAdmission } from '@crossfadio/core/server/music-agent/selection-policy/admission.js';
+import { toSelectionPolicyCandidate } from '@crossfadio/core/server/music-agent/selection-policy/types.js';
+import { buildSelectionJourney } from '@crossfadio/core/server/dj/selection-journey.js';
+import { getSelectionJourney, saveSelectionJourney } from '@crossfadio/core/server/store/selection-journeys.js';
 import {
   enqueueSelectionNarration,
   getSelectionNarration
-} from '../../src/server/store/selection-narration-outbox';
-import { createSelectionJourneyNarrationWorker } from '../../src/server/jobs/selection-journey-narration-worker';
-import { recordSelectionReplayRun } from '../../src/server/store/selection-replay';
+} from '@crossfadio/core/server/store/selection-narration-outbox.js';
+import { createSelectionJourneyNarrationWorker } from '@crossfadio/core/server/jobs/selection-journey-narration-worker.js';
+import { recordSelectionReplayRun } from '@crossfadio/core/server/store/selection-replay.js';
 
-vi.mock('../../src/server/weather.js', () => ({
+vi.mock('@crossfadio/core/server/weather.js', () => ({
   fetchWeather: vi.fn(async () => null)
 }));
 
