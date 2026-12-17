@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -60,7 +61,8 @@ def main() -> int:
 
     task = resolve_task(args.task, args.task_file)
     bundle = load_or_build_bundle(args, task)
-    payload = build_payload(bundle)
+    task_override = args.task.strip() if args.task and args.task.strip() else None
+    payload = build_payload(bundle, task_override=task_override)
 
     out_path = Path(args.out).expanduser()
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -95,9 +97,12 @@ def resolve_task(task_arg: str | None, task_file: str | None) -> str:
 
 
 def default_lifemesh_bin() -> str:
-    repo_root = Path(__file__).resolve().parents[3]
-    sibling = repo_root.parent / "life-mesh" / "bin" / "lifemesh"
-    return str(sibling)
+    resolved = Path(__file__).resolve()
+    if len(resolved.parents) > 3:
+        sibling = resolved.parents[3].parent / "life-mesh" / "bin" / "lifemesh"
+        if sibling.is_file():
+            return str(sibling)
+    return shutil.which("lifemesh") or "lifemesh"
 
 
 def load_or_build_bundle(args: argparse.Namespace, task: str) -> dict[str, Any]:
@@ -121,7 +126,15 @@ def load_or_build_bundle(args: argparse.Namespace, task: str) -> dict[str, Any]:
         ]
         if args.include_unverified:
             cmd.append("--include-unverified")
-        subprocess.run(cmd, check=True)
+        try:
+            subprocess.run(cmd, check=True)
+        except FileNotFoundError:
+            print(
+                f"lifemesh binary not found: {args.lifemesh_bin} "
+                "(set LIFEMESH_BIN or pass --lifemesh-bin)",
+                file=sys.stderr,
+            )
+            raise SystemExit(127)
         return read_json(bundle_path)
 
 
@@ -133,9 +146,9 @@ def read_json(path: Path) -> dict[str, Any]:
     return data
 
 
-def build_payload(bundle: dict[str, Any]) -> dict[str, Any]:
+def build_payload(bundle: dict[str, Any], task_override: str | None = None) -> dict[str, Any]:
     slices = [item for item in bundle.get("slices", []) if isinstance(item, dict)]
-    task_description = extract_task_description(bundle)
+    task_description = task_override or extract_task_description(bundle)
     features = classify_features(task_description, slices)
     generated_at = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
 
@@ -180,18 +193,35 @@ def extract_task_description(bundle: dict[str, Any]) -> str:
     return ""
 
 
-def classify_features(task_description: str, slices: list[dict[str, Any]]) -> dict[str, Any]:
-    text = " ".join(
-        [task_description]
-        + [str(item.get("heading") or "") for item in slices]
-        + [str(item.get("content") or "") for item in slices]
-    ).lower()
+def detect_signals(text: str) -> dict[str, bool]:
+    lowered = text.lower()
+    return {
+        "focus": any(token in lowered for token in ["coding", "代码", "开发", "写作", "工作", "专注", "debug"]),
+        "tired": any(token in lowered for token in ["疲惫", "低能量", "累", "晚间", "休息", "焦虑"]),
+        "social": any(token in lowered for token in ["朋友", "聚会", "出门", "social"]),
+        "exercise": any(token in lowered for token in ["运动", "健身", "跑步", "训练", "exercise"]),
+        "explore": any(token in lowered for token in ["探索", "新歌", "发现", "research", "调研"]),
+    }
 
-    focus = any(token in text for token in ["coding", "代码", "开发", "写作", "工作", "专注", "debug"])
-    tired = any(token in text for token in ["疲惫", "低能量", "累", "晚间", "休息", "焦虑"])
-    social = any(token in text for token in ["朋友", "聚会", "出门", "social"])
-    exercise = any(token in text for token in ["运动", "健身", "跑步", "训练", "exercise"])
-    explore = any(token in text for token in ["探索", "新歌", "发现", "research", "调研"])
+
+def classify_features(task_description: str, slices: list[dict[str, Any]]) -> dict[str, Any]:
+    slice_text = " ".join(
+        [str(item.get("heading") or "") for item in slices]
+        + [str(item.get("content") or "") for item in slices]
+    )
+    task_signals = detect_signals(task_description)
+    slice_signals = detect_signals(slice_text)
+
+    if any(task_signals[mode] for mode in ("exercise", "social", "tired", "focus")):
+        primary_signals = task_signals
+    else:
+        primary_signals = slice_signals
+
+    exercise = primary_signals["exercise"]
+    social = primary_signals["social"]
+    tired = primary_signals["tired"]
+    focus = primary_signals["focus"]
+    explore = task_signals["explore"] or slice_signals["explore"]
 
     if exercise:
         return {
@@ -346,3 +376,6 @@ if __name__ == "__main__":
     except subprocess.CalledProcessError as exc:
         print(f"lifemesh command failed with exit code {exc.returncode}", file=sys.stderr)
         raise SystemExit(exc.returncode)
+    except (OSError, json.JSONDecodeError, ValueError) as exc:
+        print(f"failed to build Personal DJ Context: {exc}", file=sys.stderr)
+        raise SystemExit(1)

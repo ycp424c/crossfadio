@@ -28,7 +28,7 @@ def main() -> int:
     parser.add_argument(
         "--token",
         default=os.environ.get("CROSSFADIO_PERSONAL_DJ_CONTEXT_TOKEN"),
-        help="Bridge Token. Defaults to CROSSFADIO_PERSONAL_DJ_CONTEXT_TOKEN.",
+        help="Bridge Token (prefer CROSSFADIO_PERSONAL_DJ_CONTEXT_TOKEN env var in interactive shells).",
     )
     parser.add_argument("--timeout", type=float, default=20.0, help="HTTP timeout seconds.")
     args = parser.parse_args()
@@ -37,7 +37,12 @@ def main() -> int:
         print("missing Bridge Token: set CROSSFADIO_PERSONAL_DJ_CONTEXT_TOKEN", file=sys.stderr)
         return 2
 
-    payload = read_json(Path(args.file).expanduser())
+    try:
+        payload = read_json(Path(args.file).expanduser())
+    except (OSError, json.JSONDecodeError, ValueError) as exc:
+        print(f"failed to read payload file: {exc}", file=sys.stderr)
+        return 1
+
     try:
         response = upload_payload(args.base_url, args.token, payload, args.timeout)
     except UploadError as exc:

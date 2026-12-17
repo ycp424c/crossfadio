@@ -9,13 +9,15 @@ import { describe, expect, it } from 'vitest';
 
 const root = process.cwd();
 const execFileAsync = promisify(execFile);
+const skillDir = path.join(root, 'skills/crossfadio-personal-dj-context');
+const skillDocPath = path.join(skillDir, 'SKILL.md');
 const buildScript = path.join(
-  root,
-  'skills/crossfadio-personal-dj-context/scripts/build_personal_dj_context.py'
+  skillDir,
+  'scripts/build_personal_dj_context.py'
 );
 const uploadScript = path.join(
-  root,
-  'skills/crossfadio-personal-dj-context/scripts/upload_personal_dj_context.py'
+  skillDir,
+  'scripts/upload_personal_dj_context.py'
 );
 
 describe('crossfadio Personal DJ Context skill scripts', () => {
@@ -118,6 +120,90 @@ describe('crossfadio Personal DJ Context skill scripts', () => {
         server.close((err) => (err ? reject(err) : resolve()));
       });
     }
+  }, 20_000);
+
+  it('defines YAML frontmatter and avoids repo-root hardcoded paths in SKILL.md', () => {
+    const content = fs.readFileSync(skillDocPath, 'utf-8');
+    const frontmatterMatch = content.match(/^---\n([\s\S]*?)\n---\n/);
+
+    expect(frontmatterMatch).not.toBeNull();
+    const frontmatter = frontmatterMatch?.[1] ?? '';
+    expect(frontmatter).toMatch(/^name:\s*crossfadio-personal-dj-context\s*$/m);
+    expect(frontmatter).toMatch(/^description:\s*\S+/m);
+    expect(content).not.toContain('From the Crossfadio repo root:');
+    expect(content).not.toContain('skills/crossfadio-personal-dj-context/scripts/');
+  });
+
+  it('prioritizes explicit task intent over incidental slice keywords', () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'crossfadio-personal-dj-context-intent-'));
+    const bundlePath = path.join(tmpDir, 'bundle.json');
+    const outPath = path.join(tmpDir, 'payload.json');
+
+    fs.writeFileSync(bundlePath, JSON.stringify({
+      schema_version: '1',
+      bundle_id: 'bundle-intent-1',
+      task: {
+        description: '为今晚的 coding session 生成 AI DJ 上下文'
+      },
+      slices: [
+        {
+          slice_id: 'slice-1',
+          evidence_role: 'context',
+          citation: { label: 'obsidian:note' },
+          heading: 'Weekend',
+          content: '昨天去公园跑步了半小时'
+        }
+      ]
+    }));
+
+    execFileSync('python3', [
+      buildScript,
+      '--bundle-file',
+      bundlePath,
+      '--out',
+      outPath
+    ], {
+      cwd: root,
+      encoding: 'utf-8'
+    });
+
+    const payload = JSON.parse(fs.readFileSync(outPath, 'utf-8')) as {
+      currentState?: { activity?: string };
+    };
+    expect(payload.currentState?.activity).toBe('coding');
+  }, 20_000);
+
+  it('exits cleanly without traceback when lifemesh binary is missing', async () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'crossfadio-personal-dj-context-missing-bin-'));
+    const outPath = path.join(tmpDir, 'payload.json');
+
+    const result = await runScript('python3', [
+      buildScript,
+      '--lifemesh-bin',
+      path.join(tmpDir, 'does-not-exist-lifemesh'),
+      '--out',
+      outPath
+    ]);
+
+    expect(result.status).toBe(127);
+    expect(result.stderr).toContain('lifemesh binary not found');
+    expect(result.stderr).not.toContain('Traceback');
+  }, 20_000);
+
+  it('exits cleanly without traceback when upload payload file is missing', async () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'crossfadio-personal-dj-context-missing-file-'));
+
+    const result = await runScript('python3', [
+      uploadScript,
+      '--file',
+      path.join(tmpDir, 'missing-payload.json'),
+      '--token',
+      'cfdj_ctx_test'
+    ]);
+
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain('failed to read payload file');
+    expect(result.stderr).not.toContain('Traceback');
   }, 20_000);
 });
 
