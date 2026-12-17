@@ -437,6 +437,26 @@ describe('DJ Memory MusicAgent adapter', () => {
       .not.toContain('active_directive_match');
   });
 
+  it('matches the whole style phrase embedded in Chinese without boosting unrelated pop playlists', () => {
+    const adapter = createMusicAgentSelectionAdapter({
+      snapshot: {
+        ...snapshot,
+        activeDirective: {
+          text: '你选带点city pop吧，不要最热门那种，稍微冷门一丢丢的',
+          expiresAt: '2026-07-18T04:00:00.000Z'
+        }
+      },
+      request: 'auto-fill'
+    });
+    const pressure = (playlist: string) => adapter.pressureForCandidate(candidate({
+      id: 'track', name: '夜行', artist: '歌手', evidence: [`实体歌单: ${playlist}`]
+    })).filter(item => item.source === 'active_directive');
+    expect(pressure('稀有级华语CITYPOP')).toMatchObject([{ direction: 'boost' }]);
+    expect(pressure('City Pop 夜间派')).toMatchObject([{ direction: 'boost' }]);
+    expect(pressure('City Lights')).toEqual([]);
+    expect(pressure('Dream Pop')).toEqual([]);
+  });
+
   it('matches a persisted long-form Active Directive during later auto-fill', () => {
     const directiveSnapshot = djMemorySnapshotSchema.parse({
       ...snapshot,

@@ -50,6 +50,7 @@ export interface CrossfadioRadioStore {
   tasteDetails: TasteSummaryResponseDto | null;
   settings: CrossfadioSettingsDto | null;
   djBusy: boolean;
+  autoRefillCooldown: { key: string; until: number } | null;
   djProgressText: string | null;
   errorMessage: string | null;
   likedIds: Record<string, boolean>;
@@ -399,6 +400,15 @@ async function loadTrackLyrics(ncmId: string): Promise<void> {
   }
 }
 
+function refillKey(state: CrossfadioRadioStore): string {
+  const directive = state.activeDirective;
+  return JSON.stringify([
+    state.session?.activeNcmId,
+    state.nowPlaying?.ncmId,
+    directive && Date.parse(directive.expiresAt) > Date.now() ? directive : null
+  ]);
+}
+
 async function handlePlaybackMilestones(positionSec: number, durationSec: number): Promise<void> {
   if (durationSec <= 0) return;
   const state = useCrossfadioRadioStore.getState();
@@ -420,7 +430,9 @@ async function handlePlaybackMilestones(positionSec: number, durationSec: number
 
   // Auto-refill when remaining queue drops <= 2
   const remainingUpcoming = Math.max(0, state.queue.length - state.currentIndex - 1);
-  if (remainingUpcoming <= 2 && !state.djBusy && state.authenticated) {
+  const cooldown = state.autoRefillCooldown;
+  const retryBlocked = cooldown && cooldown.until > Date.now() && cooldown.key === refillKey(state);
+  if (remainingUpcoming <= 2 && !state.djBusy && state.authenticated && !retryBlocked) {
     void state.refillQueue();
   }
 
@@ -505,6 +517,7 @@ export const useCrossfadioRadioStore = create<CrossfadioRadioStore>((set, get) =
   tasteDetails: null,
   settings: null,
   djBusy: false,
+  autoRefillCooldown: null,
   djProgressText: null,
   errorMessage: null,
   likedIds: {},
@@ -546,14 +559,18 @@ export const useCrossfadioRadioStore = create<CrossfadioRadioStore>((set, get) =
         if (eventType === 'dj.pick-next.done') {
           const added = payload.added !== false;
           const reason = typeof payload.reason === 'string' ? payload.reason : '';
-          const errorMessage = added
+          const empty = reason === 'empty_pool' || reason === 'no-candidates';
+          const errorMessage = added || reason === 'aborted'
             ? null
-            : reason === 'empty_pool'
-              ? '当前候选池暂无符合条件的可播曲目'
+            : empty
+              ? get().activeDirective ? '暂未找到符合当前主题的曲目，可重试或调整主题' : '当前候选池暂无符合条件的可播曲目'
               : reason === 'timeout'
                 ? 'AI 选歌超时，请稍后重试'
                 : 'AI 选歌暂时失败，请稍后重试';
-          set({ djBusy: false, djProgressText: null, errorMessage });
+          set({
+            djBusy: false, djProgressText: null, errorMessage,
+            autoRefillCooldown: !added && empty ? { key: refillKey(get()), until: Date.now() + 60_000 } : null
+          });
           void get().refreshState();
           return;
         }

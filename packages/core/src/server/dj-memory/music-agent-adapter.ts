@@ -219,6 +219,12 @@ function activeDirectiveTerms(value: string): string[] {
     .replace(/^(?:不想听|不想要|不要(?:再)?(?:放|听|来|加)?|别(?:再)?(?:放|听|来|加)?|避免|少放|少来|少听)/u, '')
     .replace(/(?:一点|一些|几首|歌曲|音乐|吧|呢)$/u, '')
     .trim();
+  // Keep multi-word styles intact across Han/Latin boundaries ("带点city pop吧").
+  // Only extract from the opening request, before later exclusions or qualifications.
+  const opening = cleaned.split(/[,。;!?！？]|不要|别再|避免/u, 1)[0];
+  const embeddedPhrase = /\p{Script=Han}/u.test(opening)
+    ? opening.match(/[a-z]+(?:[ -]+[a-z]+)*/u)?.[0]
+    : undefined;
   const chunks = cleaned.split(/[^\p{L}\p{N}]+/u).map(normalizeDirectiveToken).filter((item) => (
     item.length >= 2
   ));
@@ -232,6 +238,7 @@ function activeDirectiveTerms(value: string): string[] {
   const compact = normalizeDirectiveToken(cleaned);
   return [...new Set([
     ...(compact.length >= 2 ? [compact] : []),
+    ...(embeddedPhrase && embeddedPhrase.length >= 3 ? [normalizeDirectiveToken(embeddedPhrase)] : []),
     ...semanticTerms,
     ...chunks
   ])];

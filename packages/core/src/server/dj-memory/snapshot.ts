@@ -197,6 +197,14 @@ function isEpisodeInSnapshotWindow(
   return Number.isFinite(endedAtMs) && endedAtMs <= nowMs;
 }
 
+export function readActiveDirective(userId: string, now = new Date()): ActiveDirective | null {
+  const directive = getPref<Partial<ActiveDirective>>(userId, 'queue.activeDirective');
+  if (!directive?.text?.trim() || !directive.expiresAt) return null;
+  const expiry = Date.parse(directive.expiresAt);
+  if (!Number.isFinite(expiry) || expiry <= now.getTime()) return null;
+  return { text: directive.text.trim(), expiresAt: new Date(expiry).toISOString() };
+}
+
 const defaultDeps: SnapshotDeps = {
   loadQueue: async (userId) => ({ queue: getQueue(userId), currentIndex: getCurrentIndex(userId) }),
   loadEpisodes: async (userId, now) => loadRecentEpisodes(userId, now),
@@ -211,12 +219,7 @@ const defaultDeps: SnapshotDeps = {
       generatedAt: item.generatedAt
     } : null;
   },
-  loadActiveDirective: async (userId, now) => {
-    const directive = getPref<Partial<ActiveDirective>>(userId, 'queue.activeDirective');
-    if (!directive?.text?.trim() || !directive.expiresAt) return null;
-    if (Date.parse(directive.expiresAt) <= now.getTime()) return null;
-    return { text: directive.text.trim(), expiresAt: new Date(directive.expiresAt).toISOString() };
-  },
+  loadActiveDirective: async (userId, now) => readActiveDirective(userId, now),
   loadExclusions: async (userId, now) => ({
     explicit: listActiveExplicitExclusions(userId).map((item) => ({
       id: item.id,

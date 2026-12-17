@@ -5,6 +5,7 @@ import type { Context } from '@deepseek-ai/cordis';
 import type { Track } from '@crossfadio/core/server/agent/schema.js';
 import { getOrGenerateDailyTheme } from '@crossfadio/core/server/daily-theme.js';
 import { DJAgent } from '@crossfadio/core/server/dj-agent/index.js';
+import { readActiveDirective } from '@crossfadio/core/server/dj-memory/snapshot.js';
 import { buildTrackDedupeKey, type DedupeState } from '@crossfadio/core/server/dj/musicAgentPickNextResult.js';
 import { createPickReasonCache } from '@crossfadio/core/server/dj/pick-reason-cache.js';
 import { createDjPickNextRunner, type DjPickNextRunResult } from '@crossfadio/core/server/dj/pickNextRunner.js';
@@ -230,13 +231,7 @@ export class CrossfadioService {
   }
 
   getActiveDirective(userId: string, now = new Date()): ActiveDirectiveDto {
-    const raw = getPref<{ text?: string; expiresAt?: string }>(userId, 'queue.activeDirective');
-    if (!raw?.text?.trim() || !raw.expiresAt) return null;
-    if (Date.parse(raw.expiresAt) <= now.getTime()) return null;
-    return {
-      text: raw.text.trim(),
-      expiresAt: new Date(raw.expiresAt).toISOString()
-    };
+    return readActiveDirective(userId, now);
   }
 
   setActiveDirective(input: {

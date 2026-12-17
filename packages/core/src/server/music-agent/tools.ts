@@ -1065,7 +1065,9 @@ async function recallFromQueries(options: {
   return observation(options.input.candidatePool, result.summary, result.problems);
 }
 
-function hydrateSourceReservoir(input: CreateMusicAgentToolsInput): number {
+export function hydrateSourceReservoir(
+  input: Pick<CreateMusicAgentToolsInput, 'sourceReservoir' | 'context' | 'candidatePool'>
+): number {
   let added = 0;
   for (const source of input.sourceReservoir ?? []) {
     const result = upsertTracks(input.candidatePool, source.tracks, source.candidateSource, {
