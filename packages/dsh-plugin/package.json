@@ -44,7 +44,6 @@
     },
     "client": {
       "platform": "web",
-      "immediately": true,
       "inject": [
         "@deepseek-ai/dsh-client-ui-renderer",
         "@deepseek-ai/dsh-client-ui-layout",
@@ -66,10 +65,10 @@
     "zustand": "^5.0.8"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "~4.1.0",
-    "@deepseek-ai/schemastery": "~3.19.0",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "@deepseek-ai/cordis": ">=4.1.0 <5.0.0",
+    "@deepseek-ai/schemastery": ">=3.19.0 <4.0.0",
+    "react": "^18.3.1 || ^19.0.0",
+    "react-dom": "^18.3.1 || ^19.0.0"
   },
   "devDependencies": {
     "@deepseek-ai/cordis": "~4.1.0",

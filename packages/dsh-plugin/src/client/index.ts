@@ -13,13 +13,28 @@ import { RadioSidebarIcon } from './slots/RadioSidebarIcon';
 export const name = 'crossfadio-client';
 export const inject = ['slots', 'layout'] as const;
 
+export interface SyncedConfigRef<T> {
+  get(): T;
+}
+
 export interface CrossfadioClientConfig {
-  routePrefix?: string;
+  routePrefix?: string | SyncedConfigRef<string | undefined>;
+}
+
+function resolveClientRoutePrefix(config: CrossfadioClientConfig | undefined): string | undefined {
+  const raw = config?.routePrefix;
+  if (typeof raw === 'string') return raw;
+  if (raw && typeof raw === 'object' && typeof raw.get === 'function') {
+    const value = raw.get();
+    return typeof value === 'string' ? value : undefined;
+  }
+  return undefined;
 }
 
 export function apply(ctx: Context, config: CrossfadioClientConfig = {}): void {
-  if (config.routePrefix) {
-    setApiRoutePrefix(config.routePrefix);
+  const routePrefix = resolveClientRoutePrefix(config);
+  if (routePrefix) {
+    setApiRoutePrefix(routePrefix);
   }
 
   const selectPanel = (id: string): void => {
