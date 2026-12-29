@@ -6,6 +6,7 @@ import {
   MiniPlayerOverlay,
   OVERLAY_LAYOUT_STORAGE_KEY
 } from '../src/client/slots/MiniPlayerOverlay';
+import { RadioSidebarIcon } from '../src/client/slots/RadioSidebarIcon';
 import { useCrossfadioRadioStore } from '../src/client/store/radio-store';
 
 let root: Root | null = null;
@@ -225,6 +226,49 @@ describe('MiniPlayerOverlay', () => {
       y: 216,
       collapsed: false
     });
+  });
+
+  it('switches both playback indicators and restores the radio icon on pause', () => {
+    window.localStorage.setItem(OVERLAY_LAYOUT_STORAGE_KEY, JSON.stringify({ collapsed: true }));
+    root = createRoot(container);
+    act(() => {
+      root?.render(<>
+        <RadioSidebarIcon active={false} size={16} />
+        <MiniPlayerOverlay onOpenPanel={vi.fn()} />
+      </>);
+    });
+    const orb = container.querySelector('[data-testid="crossfadio-mini-player-collapsed"]')!;
+    expect(container.querySelectorAll('[data-placement="sidebar"] > span')).toHaveLength(3);
+    expect(orb.querySelectorAll('[data-placement="overlay"] > span')).toHaveLength(5);
+    expect(orb.querySelector('svg')).toBeNull();
+    act(() => { useCrossfadioRadioStore.setState({ isPlaying: false }); });
+    expect(container.querySelector('.crossfadio-equalizer')).toBeNull();
+    expect(orb.querySelector('svg')).toBeTruthy();
+    act(() => { useCrossfadioRadioStore.setState({ isPlaying: true }); });
+    expect(container.querySelectorAll('.crossfadio-equalizer')).toHaveLength(2);
+  });
+
+  it('keeps the collapsed cover and dims it only while playing', () => {
+    window.localStorage.setItem(OVERLAY_LAYOUT_STORAGE_KEY, JSON.stringify({ collapsed: true }));
+    useCrossfadioRadioStore.setState(({ nowPlaying }) => ({
+      nowPlaying: { ...nowPlaying!, coverImgUrl: '/cover.jpg' }
+    }));
+    renderOverlay();
+    const orb = container.querySelector('[data-testid="crossfadio-mini-player-collapsed"]')!;
+    const cover = orb.querySelector('img')!;
+    expect(cover.style.backgroundColor).toBeTruthy();
+    expect(cover.style.filter).toContain('brightness');
+    expect(orb.querySelector('.crossfadio-equalizer')).toBeTruthy();
+    act(() => { useCrossfadioRadioStore.setState({ isPlaying: false }); });
+    expect(orb.querySelector('img')).toBe(cover);
+    expect(cover.style.backgroundColor).toBe('');
+    expect(cover.style.filter).toBe('');
+    expect(orb.querySelector('.crossfadio-equalizer')).toBeNull();
+    act(() => { cover.dispatchEvent(new Event('error')); });
+    expect(orb.querySelector('img')).toBeNull();
+    expect(orb.querySelector('svg')).toBeTruthy();
+    act(() => { useCrossfadioRadioStore.setState({ isPlaying: true }); });
+    expect(orb.querySelector('.crossfadio-equalizer')).toBeTruthy();
   });
 
   it('restores saved position and collapsed state from localStorage on mount', () => {

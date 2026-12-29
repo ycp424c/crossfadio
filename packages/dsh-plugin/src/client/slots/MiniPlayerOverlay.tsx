@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { GripVertical, Heart, Minimize2, Pause, Play, Radio, SkipForward } from 'lucide-react';
 import { useCrossfadioRadioStore } from '../store/radio-store';
+import { PlayingEqualizer } from './PlayingEqualizer';
 
 export const OVERLAY_LAYOUT_STORAGE_KEY = 'crossfadio:dsh-mini-player:layout:v1';
 
@@ -126,6 +127,7 @@ export function MiniPlayerOverlay({ onOpenPanel }: MiniPlayerOverlayProps) {
   const playNext = useCrossfadioRadioStore((s) => s.playNext);
   const toggleLikeCurrent = useCrossfadioRadioStore((s) => s.toggleLikeCurrent);
 
+  const [failedCover, setFailedCover] = useState<string>();
   const [initialLayout] = useState<PersistedOverlayLayout>(() => loadPersistedOverlayLayout());
   const [position, setPosition] = useState<OverlayPosition | null>(() => (
     typeof initialLayout.x === 'number' && typeof initialLayout.y === 'number'
@@ -382,6 +384,7 @@ export function MiniPlayerOverlay({ onOpenPanel }: MiniPlayerOverlayProps) {
   const topSafeInset = getTopSafeInset();
   const liked = nowPlaying ? Boolean(likedIds[nowPlaying.ncmId]) : false;
   const coverUrl = nowPlaying?.coverImgUrl;
+  const showCover = coverUrl && coverUrl !== failedCover;
 
   const viewportWidth = typeof window !== 'undefined' ? window.innerWidth : 1280;
   const viewportHeight = typeof window !== 'undefined' ? window.innerHeight : 800;
@@ -452,7 +455,7 @@ export function MiniPlayerOverlay({ onOpenPanel }: MiniPlayerOverlayProps) {
             padding: 0,
             borderRadius: 9999,
             background: 'var(--dsw-alias-bg-elevated, rgba(24, 26, 32, 0.94))',
-            color: 'var(--dsw-alias-text-primary, #f4f4f6)',
+            color: showCover && isPlaying ? '#fff' : 'var(--dsw-alias-text-primary, #f4f4f6)',
             border: '1px solid var(--dsw-alias-border-subtle, rgba(255,255,255,0.14))',
             boxShadow: '0 10px 30px rgba(0, 0, 0, 0.25)',
             backdropFilter: 'blur(12px)',
@@ -462,31 +465,23 @@ export function MiniPlayerOverlay({ onOpenPanel }: MiniPlayerOverlayProps) {
             justifyContent: 'center'
           }}
         >
-          {coverUrl ? (
+          {showCover && (
             <img
+              key={coverUrl}
               src={coverUrl}
+              onError={() => setFailedCover(coverUrl)}
+              onLoad={() => setFailedCover(undefined)}
               alt={nowPlaying?.name ?? 'cover'}
               draggable={false}
-              style={{ width: 34, height: 34, borderRadius: 9999, objectFit: 'cover' }}
-            />
-          ) : (
-            <Radio size={18} />
-          )}
-          {isPlaying && (
-            <span
-              aria-hidden="true"
               style={{
-                position: 'absolute',
-                top: 2,
-                right: 2,
-                width: 8,
-                height: 8,
-                borderRadius: 9999,
-                background: '#22c55e',
-                boxShadow: '0 0 0 2px var(--dsw-alias-bg-elevated, rgba(24, 26, 32, 0.94))'
+                width: 34, height: 34, borderRadius: 9999, objectFit: 'cover',
+                backgroundColor: isPlaying ? '#484b54' : undefined,
+                filter: isPlaying ? 'brightness(0.55)' : undefined
               }}
             />
           )}
+          {!showCover && !isPlaying && <Radio size={18} />}
+          {isPlaying && <PlayingEqualizer placement="overlay" />}
         </button>
       ) : (
         <div
