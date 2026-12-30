@@ -16,6 +16,17 @@ import {
 } from '../api';
 import { connectCrossfadioSse } from '../sse';
 
+type SeguePair = {
+  fromTrackId: string;
+  toTrackId: string;
+};
+
+type SegueRequest = SeguePair & {
+  clientRequestId: string;
+  requestId: string | null;
+  settled: boolean;
+};
+
 export type ActiveSegueState = {
   requestId: string | null;
   say: string;
@@ -87,7 +98,9 @@ class DualDeckHtmlAudioRuntime {
   private segueVoiceController: SegueVoiceGainController | null = null;
   private prefetchedNextId: string | null = null;
   private prefetchedNextUrl: string | null = null;
-  private triggeredSegueKey: string | null = null;
+  private duckedDeck: HTMLAudioElement | null = null;
+  private trackChanges = 0;
+  segueRequest: SegueRequest | null = null;
   private crossfading = false;
   private volume = 0.85;
   private muted = false;
@@ -257,22 +270,19 @@ class DualDeckHtmlAudioRuntime {
     // Duck foreground track while DJ speaks
     const active = this.getActiveEl();
     const restoreVolume = (): void => {
-      if (active) active.volume = this.muted ? 0 : this.volume;
+      if (this.segueAudio === segueEl) this.restoreDuckedVolume();
     };
     if (active && !this.muted) {
+      this.duckedDeck = active;
       active.volume = Math.max(0.08, this.volume * 0.25);
     }
 
-    try {
-      this.segueVoiceController?.release(segueEl);
-      void this.segueVoiceController?.dispose();
-      this.segueVoiceController = createBrowserSegueVoiceGainController(window);
-      await this.segueVoiceController.prepare(segueEl);
-      segueEl.volume = this.muted ? 0 : Math.min(1, this.volume);
-    } catch {
-      segueEl.volume = this.muted ? 0 : Math.min(1, this.volume);
-    }
+    this.segueVoiceController = createBrowserSegueVoiceGainController(window);
+    await this.segueVoiceController.prepare(segueEl).catch(() => {});
+    // A manual track change can cancel this cue while Web Audio is being prepared.
+    if (this.segueAudio !== segueEl) return;
 
+    segueEl.volume = this.muted ? 0 : this.volume;
     segueEl.addEventListener('ended', restoreVolume, { once: true });
     segueEl.addEventListener('error', restoreVolume, { once: true });
     try {
@@ -282,7 +292,13 @@ class DualDeckHtmlAudioRuntime {
     }
   }
 
+  private restoreDuckedVolume(): void {
+    if (this.duckedDeck) this.duckedDeck.volume = this.muted ? 0 : this.volume;
+    this.duckedDeck = null;
+  }
+
   stopSegueAudio(): void {
+    this.restoreDuckedVolume();
     if (this.segueAudio) {
       this.segueVoiceController?.release(this.segueAudio);
       this.segueAudio.pause();
@@ -302,12 +318,18 @@ class DualDeckHtmlAudioRuntime {
     return this.prefetchedNextId === id ? this.prefetchedNextUrl : null;
   }
 
-  getTriggeredSegueKey(): string | null {
-    return this.triggeredSegueKey;
+  get isChangingTrack(): boolean {
+    return this.trackChanges > 0;
   }
 
-  setTriggeredSegueKey(key: string | null): void {
-    this.triggeredSegueKey = key;
+  beginTrackChange(): () => void {
+    this.trackChanges += 1;
+    return () => { this.trackChanges -= 1; };
+  }
+
+  cancelSegue(): void {
+    this.segueRequest = null;
+    this.stopSegueAudio();
   }
 
   isSeguePlaying(): boolean {
@@ -329,6 +351,25 @@ class DualDeckHtmlAudioRuntime {
 let audioRuntime: DualDeckHtmlAudioRuntime | null = null;
 let runtimeRefCount = 0;
 let stopSseCleanup: (() => void) | null = null;
+
+function clearSegue(): void {
+  audioRuntime?.cancelSegue();
+  useCrossfadioRadioStore.setState({ activeSegue: null });
+}
+
+function beginTrackChange(): () => void {
+  const finish = getAudioRuntime().beginTrackChange();
+  clearSegue();
+  return finish;
+}
+
+function matchesSeguePair(
+  state: Pick<CrossfadioRadioStore, 'nowPlaying' | 'queue' | 'currentIndex'>,
+  pair: SeguePair
+): boolean {
+  return state.nowPlaying?.ncmId === pair.fromTrackId
+    && state.queue[state.currentIndex + 1]?.ncmId === pair.toTrackId;
+}
 
 function getAudioRuntime(): DualDeckHtmlAudioRuntime {
   if (!audioRuntime) {
@@ -364,12 +405,17 @@ function getAudioRuntime(): DualDeckHtmlAudioRuntime {
         if (nextTrack) {
           const remainingQueue = state.queue.slice(nextIdx);
           audioRuntime?.setPrefetchedNext(null, null);
-          audioRuntime?.setTriggeredSegueKey(null);
+          if (audioRuntime) audioRuntime.segueRequest = null;
+          const segue = state.activeSegue;
+          const completedSegue = segue?.ready
+            && segue.fromTrackId === previousTrack?.ncmId
+            && segue.toTrackId === nextTrack.ncmId;
           useCrossfadioRadioStore.setState({
             queue: remainingQueue,
             currentIndex: 0,
             nowPlaying: nextTrack,
-            positionSec: 0
+            positionSec: 0,
+            activeSegue: completedSegue ? segue : null
           });
           void crossfadioApi.reorderQueue(remainingQueue, 0)
             .then((r) => {
@@ -417,6 +463,7 @@ async function handlePlaybackMilestones(positionSec: number, durationSec: number
   if (!current) return;
 
   const runtime = getAudioRuntime();
+  if (runtime.isChangingTrack) return;
   if (
     state.activeSegue?.ready &&
     state.activeSegue.toTrackId === current.ncmId &&
@@ -439,10 +486,15 @@ async function handlePlaybackMilestones(positionSec: number, durationSec: number
   if (!next) return;
 
   // Trigger AI DJ Segue generation ahead of crossfade
-  const segueKey = `${current.ncmId}->${next.ncmId}`;
-  if (state.segueEnabled && decision.shouldTriggerSegue && runtime.getTriggeredSegueKey() !== segueKey) {
-    runtime.setTriggeredSegueKey(segueKey);
+  const pair = { fromTrackId: current.ncmId, toTrackId: next.ncmId };
+  const request = runtime.segueRequest;
+  if (state.segueEnabled && decision.shouldTriggerSegue && (!request || !matchesSeguePair(state, request))) {
+    const clientRequestId = globalThis.crypto?.randomUUID?.()
+      ?? `segue-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    // A persistent SSE event can arrive before the POST response.
+    runtime.segueRequest = { ...pair, clientRequestId, requestId: null, settled: false };
     void crossfadioApi.triggerSegue({
+      clientRequestId,
       from: {
         id: current.ncmId,
         name: current.name ?? current.ncmId,
@@ -457,21 +509,24 @@ async function handlePlaybackMilestones(positionSec: number, durationSec: number
   }
 
   // Play segue TTS audio cleanly if ready & timing window opened
+  const segue = state.activeSegue;
   if (
-    state.activeSegue?.ready &&
-    state.activeSegue.audioUrl &&
-    !state.activeSegue.startedPlayback &&
+    state.segueEnabled &&
+    segue?.ready &&
+    segue.audioUrl &&
+    !segue.startedPlayback &&
+    segue.requestId === runtime.segueRequest?.requestId &&
+    segue.fromTrackId === pair.fromTrackId &&
+    segue.toTrackId === pair.toTrackId &&
     shouldStartSegueAudio({
       trackDurationSec: durationSec,
       crossfadeSec: DEFAULT_CROSSFADE_SEC,
       positionSec,
-      speechDurationSec: state.activeSegue.speechDurationSec
+      speechDurationSec: segue.speechDurationSec
     })
   ) {
-    useCrossfadioRadioStore.setState({
-      activeSegue: { ...state.activeSegue, startedPlayback: true }
-    });
-    void runtime.playSegueVoice(state.activeSegue.audioUrl);
+    useCrossfadioRadioStore.setState({ activeSegue: { ...segue, startedPlayback: true } });
+    void runtime.playSegueVoice(segue.audioUrl);
   }
 
   // Prefetch next track URL
@@ -486,7 +541,11 @@ async function handlePlaybackMilestones(positionSec: number, durationSec: number
   }
 
   // Begin crossfade at crossfade lead window
-  if (decision.shouldStartCrossfade) {
+  if (
+    decision.shouldStartCrossfade &&
+    !runtime.isChangingTrack &&
+    matchesSeguePair(useCrossfadioRadioStore.getState(), pair)
+  ) {
     const prefetched = runtime.getPrefetchedUrlFor(next.ncmId);
     if (prefetched && prefetched !== 'fetching') {
       void runtime.crossfadeToSrc(prefetched);
@@ -537,6 +596,7 @@ export const useCrossfadioRadioStore = create<CrossfadioRadioStore>((set, get) =
         if (eventType === 'ncm.session') {
           const session = payload.session as LocalSessionDto | undefined;
           if (session) {
+            if (session.activeNcmId !== get().session?.activeNcmId) clearSegue();
             set({ session, authenticated: session.hasCookie });
           }
           return;
@@ -574,38 +634,44 @@ export const useCrossfadioRadioStore = create<CrossfadioRadioStore>((set, get) =
           void get().refreshState();
           return;
         }
-        if (eventType === 'segue.delta') {
-          const say = typeof payload.say === 'string' ? payload.say : '';
-          const requestId = typeof payload.requestId === 'string' ? payload.requestId : null;
-          set((prev) => ({
-            activeSegue: {
-              requestId,
-              say,
-              audioUrl: prev.activeSegue?.audioUrl ?? null,
-              speechDurationSec: prev.activeSegue?.speechDurationSec ?? 6,
-              fromTrackId: prev.nowPlaying?.ncmId ?? null,
-              toTrackId: prev.queue[prev.currentIndex + 1]?.ncmId ?? null,
-              startedPlayback: false,
-              ready: false
-            }
-          }));
-          return;
-        }
-        if (eventType === 'segue.tts-ready') {
+        if (eventType === 'segue.delta' || eventType === 'segue.tts-ready' || eventType === 'segue.degraded') {
+          const state = get();
+          const runtime = audioRuntime;
+          const request = runtime?.segueRequest;
+          const requestId = payload.requestId;
+          if (
+            !state.segueEnabled ||
+            runtime?.isChangingTrack ||
+            !request ||
+            request.settled ||
+            request.clientRequestId !== payload.clientRequestId ||
+            typeof requestId !== 'string' ||
+            (request.requestId !== null && request.requestId !== requestId) ||
+            !matchesSeguePair(state, request)
+          ) return;
+
+          request.requestId = requestId;
+          const prevSegue = state.activeSegue?.requestId === requestId ? state.activeSegue : null;
+          if (eventType === 'segue.degraded') {
+            request.settled = true;
+            if (prevSegue) set({ activeSegue: null });
+            return;
+          }
+
+          const ready = eventType === 'segue.tts-ready';
+          request.settled = ready;
           const segueObj = payload.segue as { say?: string } | undefined;
-          const say = segueObj?.say ?? get().activeSegue?.say ?? '';
-          const audioUrl = typeof payload.audioUrl === 'string' ? payload.audioUrl : null;
-          const speechDurationSec = typeof payload.speechDurationSec === 'number' ? payload.speechDurationSec : 6;
+          const say = ready ? segueObj?.say : payload.say;
           set({
             activeSegue: {
-              requestId: typeof payload.requestId === 'string' ? payload.requestId : null,
-              say,
-              audioUrl,
-              speechDurationSec,
-              fromTrackId: get().nowPlaying?.ncmId ?? null,
-              toTrackId: get().queue[get().currentIndex + 1]?.ncmId ?? null,
+              requestId,
+              say: typeof say === 'string' ? say : prevSegue?.say ?? '',
+              audioUrl: ready && typeof payload.audioUrl === 'string' ? payload.audioUrl : null,
+              speechDurationSec: typeof payload.speechDurationSec === 'number' ? payload.speechDurationSec : 6,
+              fromTrackId: request.fromTrackId,
+              toTrackId: request.toTrackId,
               startedPlayback: false,
-              ready: true
+              ready
             }
           });
           return;
@@ -621,10 +687,11 @@ export const useCrossfadioRadioStore = create<CrossfadioRadioStore>((set, get) =
             getAudioRuntime().pause();
             set({ isPlaying: false });
           } else if (cmd === 'next') {
-            void get().refreshState().then(() => {
+            const finish = beginTrackChange();
+            void get().refreshState().then(async () => {
               const current = get().nowPlaying;
-              if (current) void get().playTrack(current, get().currentIndex);
-            });
+              if (current) await get().playTrack(current, get().currentIndex);
+            }).finally(finish);
           } else if (cmd === 'queue_updated') {
             void get().refreshState();
           }
@@ -640,7 +707,7 @@ export const useCrossfadioRadioStore = create<CrossfadioRadioStore>((set, get) =
         stopSseCleanup = null;
         audioRuntime?.destroy();
         audioRuntime = null;
-        set({ sseConnected: false });
+        set({ sseConnected: false, activeSegue: null });
       }
     };
   },
@@ -655,11 +722,11 @@ export const useCrossfadioRadioStore = create<CrossfadioRadioStore>((set, get) =
   },
 
   async playTrack(track, indexInQueue) {
+    const finish = beginTrackChange();
     try {
       const urlRes = await crossfadioApi.getTrackUrl(track.ncmId);
       const runtime = getAudioRuntime();
       runtime.setPrefetchedNext(null, null);
-      runtime.setTriggeredSegueKey(null);
       runtime.setVolume(get().volume, get().muted);
       await runtime.playSrc(urlRes.url);
       const currentState = get();
@@ -677,13 +744,14 @@ export const useCrossfadioRadioStore = create<CrossfadioRadioStore>((set, get) =
         currentIndex: idx,
         isPlaying: true,
         positionSec: 0,
-        activeSegue: null,
         errorMessage: null
       });
       void crossfadioApi.syncRadioState({ nowPlaying: track, isPlaying: true, positionSec: 0 }).catch(() => {});
       void loadTrackLyrics(track.ncmId);
     } catch (err) {
       set({ errorMessage: err instanceof Error ? err.message : '播放失败，请检查曲目版权或网络' });
+    } finally {
+      finish();
     }
   },
 
@@ -718,40 +786,45 @@ export const useCrossfadioRadioStore = create<CrossfadioRadioStore>((set, get) =
   },
 
   async playNext(reason = 'skip') {
-    const state = get();
-    const current = state.nowPlaying;
-    if (current) {
-      void crossfadioApi.sendFeedback({
-        action: reason,
-        track: {
-          ncmId: current.ncmId,
-          name: current.name,
-          artists: current.artists,
-          durationMs: current.durationMs
-        },
-        playedSec: state.positionSec
-      }).catch(() => {});
-    }
-
-    const nextIdx = state.currentIndex + 1;
-    const nextTrack = state.queue[nextIdx];
-    if (nextTrack) {
-      const remainingQueue = state.queue.slice(nextIdx);
-      set({ queue: remainingQueue, currentIndex: 0 });
-      await crossfadioApi.reorderQueue(remainingQueue, 0)
-        .then((r) => set({ revision: r.revision }))
-        .catch(() => {});
-      await get().playTrack(nextTrack, 0);
-      return;
-    }
-
-    if (state.authenticated) {
-      await get().refillQueue();
-      const updated = get();
-      const candidate = updated.queue[updated.currentIndex + 1] ?? updated.queue[0];
-      if (candidate) {
-        await get().playTrack(candidate);
+    const finish = beginTrackChange();
+    try {
+      const state = get();
+      const current = state.nowPlaying;
+      if (current) {
+        void crossfadioApi.sendFeedback({
+          action: reason,
+          track: {
+            ncmId: current.ncmId,
+            name: current.name,
+            artists: current.artists,
+            durationMs: current.durationMs
+          },
+          playedSec: state.positionSec
+        }).catch(() => {});
       }
+
+      const nextIdx = state.currentIndex + 1;
+      const nextTrack = state.queue[nextIdx];
+      if (nextTrack) {
+        const remainingQueue = state.queue.slice(nextIdx);
+        set({ queue: remainingQueue, currentIndex: 0 });
+        await crossfadioApi.reorderQueue(remainingQueue, 0)
+          .then((r) => set({ revision: r.revision }))
+          .catch(() => {});
+        await get().playTrack(nextTrack, 0);
+        return;
+      }
+
+      if (state.authenticated) {
+        await get().refillQueue();
+        const updated = get();
+        const candidate = updated.queue[updated.currentIndex + 1] ?? updated.queue[0];
+        if (candidate) {
+          await get().playTrack(candidate);
+        }
+      }
+    } finally {
+      finish();
     }
   },
 
@@ -798,6 +871,7 @@ export const useCrossfadioRadioStore = create<CrossfadioRadioStore>((set, get) =
 
   async toggleSegueEnabled() {
     const next = !get().segueEnabled;
+    if (!next) clearSegue();
     set({ segueEnabled: next });
     await crossfadioApi.syncRadioState({ segueEnabled: next });
   },
@@ -877,12 +951,14 @@ export const useCrossfadioRadioStore = create<CrossfadioRadioStore>((set, get) =
 
   async switchAccount(ncmId) {
     const session = await crossfadioApi.switchAccount(ncmId);
+    audioRuntime?.cancelSegue();
     set({ session, authenticated: session.hasCookie, nowPlaying: null, activeSegue: null });
     await get().refreshState();
   },
 
   async logoutAccount() {
     const session = await crossfadioApi.logout();
+    audioRuntime?.cancelSegue();
     getAudioRuntime().pause();
     set({
       session,
@@ -904,13 +980,24 @@ function applySnapshotToStore(
   set: (partial: Partial<CrossfadioRadioStore>) => void,
   snap: RadioSnapshotDto
 ): void {
+  const state = useCrossfadioRadioStore.getState();
+  const nowPlaying = snap.nowPlaying ?? snap.queue[snap.currentIndex] ?? null;
+  const request = audioRuntime?.segueRequest;
+  const accountChanged = (state.session?.activeNcmId ?? null) !== snap.session?.activeNcmId;
+  const pairChanged = request && !matchesSeguePair({
+    nowPlaying, queue: snap.queue, currentIndex: snap.currentIndex
+  }, request);
+  const clearDisplayedSegue = accountChanged || !snap.segueEnabled
+    || (pairChanged && request.requestId === state.activeSegue?.requestId);
+  if (accountChanged || !snap.segueEnabled || pairChanged) audioRuntime?.cancelSegue();
   set({
+    ...(clearDisplayedSegue ? { activeSegue: null } : {}),
     authenticated: snap.authenticated,
     session: snap.session,
     queue: snap.queue,
     currentIndex: snap.currentIndex,
     revision: snap.revision,
-    nowPlaying: snap.nowPlaying ?? snap.queue[snap.currentIndex] ?? null,
+    nowPlaying,
     segueEnabled: snap.segueEnabled,
     activeDirective: snap.activeDirective,
     tasteSummary: snap.tasteSummary
